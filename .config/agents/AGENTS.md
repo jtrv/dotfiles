@@ -58,9 +58,13 @@ In-depth per-context instructions live in `~/.config/agents/contexts/`. Before w
 ## Watches
 Deferred-adoption decisions ("re-check X when it matures") have probe scripts
 in `~/.config/agents/watches/` — one per watch, each printing a single line:
-`NOT-READY` / `CHECK` / `UNKNOWN` + reason. Run the probe before re-researching
-a watch topic; investigate only on `CHECK`. Adding a watch = probe script +
-pointer from the doc or memory that defers the decision.
+`NOT-READY` / `CHECK` / `UNKNOWN` + reason. `watches/run-all` runs them all
+and records the verdicts, CHECK first, in `~/.local/state/agents/watches.status`.
+To see what needs checking, read that file, and run `run-all` only when the
+file's date header is stale. Run the probe before re-researching a watch
+topic; investigate only on `CHECK`. Adding a watch = probe script + pointer
+from the doc or memory that defers the decision; a watch that is acted on
+loses its probe.
 
 ## Wiki
 `~/notes/agent-wiki` is my personal knowledge base (Karpathy LLM-wiki

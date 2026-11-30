@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Runs every probe and records the result, so the last verdicts can be read
+# without re-running them. The status is per machine: probes check what is
+# installed here.
+set -uo pipefail
+dir=$(dirname "$(readlink -f "$0")")
+status="${XDG_STATE_HOME:-$HOME/.local/state}/agents/watches.status"
+mkdir -p "$(dirname "$status")"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+for p in "$dir"/*.sh; do
+  n=$(basename "$p" .sh)
+  { timeout 120 "$p" 2>&1 || true; } >"$tmp/$n" &
+done
+wait
+
+{
+  echo "# watches run $(date '+%F %H:%M') on $(hostname)"
+  for v in CHECK UNKNOWN NOT-READY; do
+    for f in "$tmp"/*; do
+      first=$(head -1 "$f")
+      case "$first" in
+        "$v"*) ;;
+        "") [ "$v" = UNKNOWN ] || continue; first="UNKNOWN: no output (timed out?)" ;;
+        CHECK* | UNKNOWN* | NOT-READY*) continue ;;
+        *) [ "$v" = UNKNOWN ] || continue; first="UNKNOWN: $first" ;;
+      esac
+      printf '%-24s %s\n' "$(basename "$f")" "$first"
+      tail -n +2 "$f" | sed 's/^/                         /'
+    done
+  done
+} >"$status"
+cat "$status"
