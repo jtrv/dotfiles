@@ -36,14 +36,15 @@ is. Both families run at the same tier, so no scout is the "weak" opinion.
 
 | Tier | Context looks like | Claude family | Second family |
 |---|---|---|---|
-| light | well-trodden problem, small surface, options mostly known | `sonnet` | Gemini `gemini-3.8-flash-medium` |
+| light | well-trodden problem, small surface, options mostly known | `sonnet` | Gemini `gemini-4-neon-medium` |
 | standard | real tradeoffs, a few files or systems, default | `sonnet` | Codex `gpt-6.1-sol` (effort `medium`) |
 | deep | architecture, ambiguous root cause, high cost of a wrong path | `opus` | Codex `gpt-6.2-astra` (effort `xhigh`) |
 
 The pair is the same whichever harness or model is steering: scouts are
 spawned through each family's own CLI, never the session's subagent tool,
-so a Codex or Pi session gets the same Claude + non-Claude split. Gemini is light-tier only: it drifts on multi-step work
-(`research/2026-09-16-gemini-3-8-flash-routing.md`).
+so a Codex or Pi session gets the same Claude + non-Claude split. A Gemini
+scout runs read-only under agy, which cannot list or search files, so its
+brief names every file it needs by absolute path.
 
 ## 3. Pick N
 
