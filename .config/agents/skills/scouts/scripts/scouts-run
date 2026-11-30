@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Run scouts in parallel and collect their answers, the same way from any harness.
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+usage: scouts-run run DIR      run every scout in DIR/scouts.tsv in parallel, block
+                              until all finish, print status
+       scouts-run status DIR   print status of a run in progress
+
+DIR/scouts.tsv: one scout per line, tab-separated: ID  MODEL  [web]
+DIR/ID.md:      that scout's full brief
+MODEL picks the CLI: sonnet|opus|claude-* -> claude -p, gpt-* -> codex exec,
+gemini-* -> agy-run. A Codex MODEL takes an effort suffix (gpt-6.2-astra:xhigh);
+without one it runs at medium, since Codex's own default is low. "web" adds WebSearch,WebFetch for Claude scouts.
+Results: DIR/ID.out (answer), DIR/ID.err, DIR/ID.rc (exit code, written last).
+Scouts run in the current directory. run exits 0 once every scout has finished,
+failed ones included; read the status lines for which failed.
+Env: SCOUT_TIMEOUT per-scout seconds (default 1800).
+USAGE
+}
+die() { echo "scouts-run: $*" >&2; exit 2; }
+
+agy_run=$(dirname "$(readlink -f "$0")")/../../agy/scripts/agy-run
+
+run_one() {
+  local dir=$1 id=$2 model=$3 web=${4:-} t=${SCOUT_TIMEOUT:-1800}
+  local brief=$dir/$id.md out=$dir/$id.out err=$dir/$id.err rc=0
+  case $model in
+    sonnet|opus|haiku|claude-*)
+      local tools=Read,Grep,Glob
+      [[ $web == web ]] && tools+=,WebSearch,WebFetch
+      # --allowedTools is variadic: with a space instead of "=" it swallows the prompt.
+      timeout "$t" claude -p --model "$model" --allowedTools="$tools" \
+        <"$brief" >"$out" 2>"$err" || rc=$? ;;
+    gpt-*)
+      local effort=medium
+      [[ $model == *:* ]] && { effort=${model#*:}; model=${model%%:*}; }
+      timeout "$t" codex exec --sandbox read-only --skip-git-repo-check \
+        -m "$model" -c model_reasoning_effort="$effort" -o "$out" - <"$brief" >/dev/null 2>"$err" || rc=$? ;;
+    gemini-*)
+      timeout "$t" "$agy_run" --timeout "$((t - 60))" --model "$model" - \
+        <"$brief" >"$out" 2>"$err" || rc=$? ;;
+    *) echo "unknown model family: $model" >"$err"; rc=2 ;;
+  esac
+  [[ $rc -eq 0 && ! -s $out ]] && { echo "exit 0 but empty answer" >>"$err"; rc=1; }
+  echo "$rc" >"$dir/$id.rc"
+}
+
+ids() { cut -f1 "$1/scouts.tsv" | sed '/^$/d'; }
+
+status() {
+  local dir=$1 pending=0 id
+  for id in $(ids "$dir"); do
+    if [[ -f $dir/$id.rc ]]; then
+      local rc; rc=$(<"$dir/$id.rc")
+      if [[ $rc == 0 ]]; then echo "$id done"
+      else echo "$id FAILED rc=$rc: $(tail -n 3 "$dir/$id.err" 2>/dev/null | tr '\n' ' ')"; fi
+    elif [[ -f $dir/$id.started ]]; then echo "$id running"; pending=1
+    else echo "$id not started"; pending=1; fi
+  done
+  return $pending
+}
+
+[[ $# -ge 2 ]] || { usage >&2; exit 2; }
+cmd=$1 dir=$(readlink -f "$2")
+[[ -f $dir/scouts.tsv ]] || die "missing $dir/scouts.tsv"
+
+case $cmd in
+  run)
+    while IFS=$'\t' read -r id model web; do
+      [[ -n $id ]] || continue
+      [[ -f $dir/$id.md ]] || die "missing brief $dir/$id.md"
+      rm -f "$dir/$id.rc" "$dir/$id.out" "$dir/$id.err"
+      : >"$dir/$id.started"
+      run_one "$dir" "$id" "$model" "${web:-}" </dev/null &
+    done <"$dir/scouts.tsv"
+    wait
+    status "$dir" || true ;;
+  status) status "$dir" || true ;;
+  *) usage >&2; exit 2 ;;
+esac
