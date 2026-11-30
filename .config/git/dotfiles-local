@@ -5,6 +5,7 @@
 [core]
   fsmonitor = false
   untrackedCache = false
+  hooksPath = ~/.config/git/dotfiles-hooks
 [status]
   showUntrackedFiles = false
 [gc]
