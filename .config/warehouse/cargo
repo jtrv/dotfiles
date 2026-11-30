@@ -24,6 +24,7 @@ handlr-regex -> https://github.com/rust-lang/crates.io-index
 heretek -> https://github.com/rust-lang/crates.io-index
 hexapoda -> https://github.com/rust-lang/crates.io-index
 iching -> https://github.com/rust-lang/crates.io-index
+imdl -> https://github.com/rust-lang/crates.io-index
 kak-ansi-rs -> /home/sugimoto/.config/kak/bundle/kak-ansi-rs
 kak-lsp -> https://github.com/rust-lang/crates.io-index
 kak-popup -> /home/sugimoto/.config/kak/bundle/popup.kak
