@@ -1,10 +1,21 @@
 #!/bin/sh
-# Bar: netwatch's parser_layer_leaves_fast_open_and_autobind_open handles kernels whose Landlock denies TCP Fast Open -> drop the netwatch checkFlags skip in nixos-config/nixos/pkgs/default.nix
-# Baseline 2026-11-21: v0.39.0 asserts sendto(MSG_FASTOPEN) == Ok(9); kernel 7.2 returns EACCES.
+# Bar: nixos-config's locked nixpkgs ships netwatch newer than 0.39.0 -> delete
+# the netwatch override in nixos-config/nixos/pkgs/default.nix.
+# Upstream fixed the test in v1.0.0 (renamed to
+# parser_layer_leaves_autobind_open_and_fast_open_to_the_kernel, accepts EACCES);
+# the override is gated on 0.39.0, so it already stops applying after a bump.
 command -v gh >/dev/null || { echo "UNKNOWN: gh not installed"; exit 0; }
-t=$(gh api repos/matthart1983/netwatch/releases --jq '.[0].tag_name // empty' 2>/dev/null) || { echo "UNKNOWN: gh api failed (auth/network)"; exit 0; }
-[ -n "$t" ] || { echo "UNKNOWN: netwatch has no releases listed"; exit 0; }
-case "$t" in
-  v0.39.0|0.39.0) echo "NOT-READY: netwatch latest release is still $t" ;;
-  *) echo "CHECK: netwatch $t released - see if the fast-open test tolerates EACCES, then drop the skip" ;;
-esac
+lock="$HOME/repos/nixos-config/flake.lock"
+rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev // empty' "$lock" 2>/dev/null)
+[ -n "$rev" ] || { echo "UNKNOWN: no nixpkgs rev in $lock"; exit 0; }
+ver() {
+  gh api "repos/NixOS/nixpkgs/contents/pkgs/by-name/ne/netwatch/package.nix?ref=$1" --jq .content 2>/dev/null |
+    base64 -d | sed -n 's/^ *version = "\(.*\)";/\1/p' | head -1
+}
+locked=$(ver "$rev")
+[ -n "$locked" ] || { echo "UNKNOWN: could not read netwatch version at nixpkgs $rev"; exit 0; }
+if [ "$locked" != 0.39.0 ]; then
+  echo "CHECK: locked nixpkgs has netwatch $locked - delete the netwatch override in nixos/pkgs/default.nix"
+else
+  echo "NOT-READY: locked nixpkgs still has netwatch 0.39.0 (nixos-unstable: $(ver nixos-unstable)) - flake update drops the skip"
+fi
