@@ -135,7 +135,7 @@ tier in this setup outranks a leaderboard position.
 
 ### When a new model appears
 
-`../watches/new-models.sh` prints CHECK when `agy models` or Codex's model
+`../watches/new-models.sh` prints CHECK when `agy models`, the Claude Code binary or Codex's model
 cache lists an id no review has covered. Place it in this order:
 
 1. **Which rows can it reach?** A model only competes on rows its harness can
