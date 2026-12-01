@@ -17,6 +17,7 @@ set -gx PUB_CACHE         "$XDG_CACHE_HOME/pub"
 set -gx TEXMFVAR          "$XDG_CACHE_HOME/texlive/texmf-var"
 
 # Config
+set -gx ANTIGRAVITY_CLI_CONFIG_DIR  "$XDG_CONFIG_HOME/gemini/config"
 set -gx AWS_CONFIG_FILE             "$XDG_CONFIG_HOME/aws/config"
 set -gx AWS_SHARED_CREDENTIALS_FILE "$XDG_CONFIG_HOME/aws/credentials"
 set -gx BUNDLE_USER_CONFIG          "$XDG_CONFIG_HOME/bundle"
