@@ -1,18 +1,9 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Catppuccin: sets the active palette. Palette tables MUST be defined after this
-# line -- see the [palettes.*] blocks at the end of this file. Shared with
-# ~/.config/starship.toml so the shell prompt and this bar name colours the same way.
+# Palette tables must come after this line (end of file).
 palette = "catppuccin_mocha"
 
-# ponytail: no shell here (nothing types at this prompt), so no character/vimcmd/jobs/sudo/
-# shlvl/cloud/language-runtime modules — those exist to orient a human typing commands.
-# This renders once per turn and once a minute (settings.json refreshInterval, for the cache
-# countdown); keep it to what a glance needs: where, git state, then telemetry
-# fed in via env vars from statusline.sh — who is answering and how (model, then the response
-# modes), the weekly limits that decide whether to start something big, the 5h one, and
-# context %, which turns over fastest. Diff size trails the lot: it is the one number here
-# that reports what already happened rather than what is left, so nothing waits on it.
+# CC_* values are set by statusline.sh.
 format = """
 $directory\
 $git_branch\
@@ -28,24 +19,14 @@ ${env_var.CC_CACHE}\
 ${env_var.CC_CHOLO}\
 ${env_var.CC_LINES}"""
 
-# Colour carries role, not decoration. Five families, and a chip's family says what kind of
-# fact it is before you have read it:
-#   sky       place — where the work is happening (cwd, branch, tree state)
-#   mauve     Claude itself; lavender one step back for its budgets
-#   overlay1  how Claude is answering — deliberately the quietest thing here
-#   teal      the other provider (cool, so it never reads as ours)
-#   yellow, and red high — the alarm channel, used NOWHERE else
-# Hue groups; lightness and weight rank within a group. Nothing is green: a second
-# everything-is-fine colour buys no information, and green-to-red is the ladder that
-# collapses first under deuteranopia. Unremarkable readings sit at neutral instead.
+# Colour = role: sky place, mauve/lavender Claude, teal other providers,
+# overlay1 modes, yellow/red alarms only.
 
 [directory]
 fish_style_pwd_dir_length = 1
 truncation_length = 4
 style = "bold sky"
 
-# same hue as the directory, one weight down: cwd and branch are one phrase, and the cwd
-# is the half you navigate by
 [git_branch]
 style = "sky"
 format = "[$symbol$branch(:$remote_branch)]($style) "
@@ -64,38 +45,25 @@ staged     = '[+$count](dimmed bold green) '
 renamed    = '[»$count](dimmed bold peach) '
 deleted    = '[✘$count](dimmed bold red) '
 
-# the brightest, most saturated chip in the bar, and the only thing wearing full mauve:
-# who is answering outranks every number next to it. Stays md-robot rather than taking the
-# Anthropic mark — the vendor is a constant, the model is not, and the chip whose text
-# changes between sessions is better off wearing the generic glyph.
 [env_var.CC_MODEL]
 variable = "CC_MODEL"
 symbol = "󰚩 "
 style = "bold mauve"
 format = "[$symbol$env_value]($style) "
 
-# this process is running an older claude binary (the value is the installed version) or
-# older plugins/hooks/env ("config") than disk — restart to pick them up. Beside the model
-# chip because it is about Claude itself; on the alarm channel because it wants an action.
-# md-restart.
+# Restart needed: newer binary (shows its version) or changed plugins/hooks/env ("config").
 [env_var.CC_STALE]
 variable = "CC_STALE"
 symbol = "󰜉 "
 style = "bold yellow"
 format = "[$symbol$env_value]($style) "
 
-# context-window used%. md-view_day is a framed pane — the window itself; magnitude is left
-# entirely to the colour and the digits, which is why the glyph does not vary with fill.
-# Green like the cache chip, by request; statusline.sh puts the glyph inside the value and
-# repaints glyph and digits together amber, pink, then red as the window fills.
+# CTX and CACHE carry their glyph inside the value so it repaints with the digits.
 [env_var.CC_CTX]
 variable = "CC_CTX"
 style = "bold green"
 format = "[$env_value]($style) "
 
-# prompt-cache minutes left, beside context % because the context is what a cold cache
-# makes you pay to re-write. md-timer_sand, emitted by statusline.sh inside the value like
-# CC_CTX's glyph; green by request, repainted amber, pink, then red as the hour runs out.
 [env_var.CC_CACHE]
 variable = "CC_CACHE"
 style = "bold green"
@@ -106,20 +74,9 @@ variable = "CC_LINES"
 style = "dimmed"
 format = "[$env_value]($style) "
 
-# Claude's own rate limits: one step lighter than the model chip, so they read as belonging
-# to it without competing with it. Both windows share the shade — the icons already say
-# which is which, and a second mauve would imply a difference in kind that isn't there.
-# The weekly window wears the real Anthropic mark (nf-cod-claude, U+EC82) and the codex chip
-# wears OpenAI's, so the two vendor budgets are labelled the same way and read as a pair
-# across the bar; the 5h clock in between belongs to the same violet family, so nothing is
-# ambiguous about whose window it is. This needs Nerd Fonts >= 3.5.0 — Arch ships 3.4.0, so
-# the symbols font from the 3.5.0 release is unpacked in ~/.local/share/fonts/nerd-fonts-3.5.0/
-# and alacritty falls back to it per glyph. Delete that directory and these two chips degrade
-# to blank boxes, nothing else breaks. It replaces md-asterisk, which was picked back when
-# that was the closest thing to the mark this font had.
-# Deliberately NOT Anthropic's terracotta: warm hues are reserved for the yellow/red repaint
-# statusline.sh applies past 75%/90%, and a permanently orange number reads as a standing
-# warning even at 3%.
+# The Claude/OpenAI marks (nf-cod-claude, nf-cod-openai) need Nerd Fonts >= 3.5.0, unpacked
+# in ~/.local/share/fonts/nerd-fonts-3.5.0/ since Arch ships 3.4.0. Not terracotta: warm
+# hues are reserved for alarms.
 [env_var.CC_RATE_5H]
 variable = "CC_RATE_5H"
 symbol = "󰥔 "
@@ -132,35 +89,26 @@ symbol = " "
 style = "bold lavender"
 format = "[$symbol$env_value]($style) "
 
-# codex rate-limit windows, labelled exactly as Claude's are above: this vendor mark stands
-# for the weekly window and the 5h one carries the same clock glyph, so both budgets are read
-# the same way from either end of the bar and neither needs the words "5h"/"7d". Weekly first
-# where both are live; a lone window still wears its own label. nf-cod-openai, the real mark,
-# from the same 3.5.0 symbols font as the Claude glyph above.
+# Vendor mark = weekly window, clock = 5h, same as Claude's chips.
 [env_var.CC_CODEX]
 variable = "CC_CODEX"
 symbol = " "
 style = "bold teal"
 format = "[$symbol$env_value]($style) "
 
-# OpenRouter credit left, in claude-deepseek sessions only. Teal: another provider's budget,
-# like codex. md-wallet; statusline.sh repaints it amber under $5 and red under $1.
 [env_var.CC_OPENROUTER]
 variable = "CC_OPENROUTER"
 symbol = "󰖄 "
 style = "bold teal"
 format = "[$symbol$env_value]($style) "
 
-# Hidden when cholo is off. A desaturated shade: the ruleset shapes how Claude builds, so it
-# sits in its family, and it holds steady for whole sessions, so it should recede.
 [env_var.CC_CHOLO]
 variable = "CC_CHOLO"
 symbol = "󰞧"
 style = "overlay1"
 format = "[$symbol]($style) "
 
-# Catppuccin palettes -- https://github.com/catppuccin/starship
-# Toggle flavor with the top-level `palette = "..."` line near the top of this file.
+# https://github.com/catppuccin/starship
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
