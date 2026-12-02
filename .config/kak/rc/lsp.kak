@@ -105,15 +105,6 @@ declare-option -hidden str lsp_server_unocss %{
   args = [ "--stdio" ]
 }
 
-declare-option -hidden str lsp_server_basedpyright %{
-  [basedpyright-langserver]
-  root_globs = [ "requirements.txt", "setup.py", "pyproject.toml", "pyrightconfig.json", ".git", ".hg" ]
-  args = [ "--stdio" ]
-  settings_section = "_"
-  [basedpyright-langserver.settings._.basedpyright.analysis]
-  typeCheckingMode = "standard"
-}
-
 # only for repos that mandate eslint plugins oxlint can't replicate; globs are
 # flat-config (eslint 9+). format.enable stays false so it can't fight tsserver.
 declare-option -hidden str lsp_server_eslint %{
@@ -446,7 +437,7 @@ hook -group lsp-filetype-prisma global BufSetOption filetype=prisma %{
   }
 }
 
-# basedpyright owns types/nav/hover, ruff owns lint+format. pylsp dropped: jedi is
+# ty owns types/nav/hover, ruff owns lint+format. pylsp dropped: jedi is
 # non-incremental and strictly weaker here, and pylsp ships autopep8/yapf, so it also
 # competed with ruff for textDocument/formatting.
 hook -group lsp-filetype-python global BufSetOption filetype=python %{
@@ -458,11 +449,11 @@ hook -group lsp-filetype-python global BufSetOption filetype=python %{
     [ruff.settings._.globalSettings]
     organizeImports = true
     fixAll = true
-  }
 
-  set-option -add buffer lsp_servers "
-    %opt{lsp_server_basedpyright}
-  "
+    [ty]
+    args = [ "server" ]
+    root_globs = [ "pyproject.toml", "ty.toml", "uv.lock", ".git", ".hg" ]
+  }
 }
 
 hook -group lsp-filetype-ruby global BufSetOption filetype=ruby %{
