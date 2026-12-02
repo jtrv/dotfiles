@@ -24,7 +24,6 @@ set -gx BUNDLE_USER_CONFIG          "$XDG_CONFIG_HOME/bundle"
 set -gx CLAUDE_CONFIG_DIR           "$XDG_CONFIG_HOME/claude"
 set -gx PI_CODING_AGENT_DIR         "$XDG_CONFIG_HOME/pi/agent"
 set -gx CONTEXT_MODE_DIR            "$XDG_STATE_HOME/context-mode"
-# context-mode ignores the override in silence unless the directory already exists
 test -d $CONTEXT_MODE_DIR; or mkdir -p $CONTEXT_MODE_DIR
 set -gx DOCKER_CONFIG               "$XDG_CONFIG_HOME/docker"
 set -gx DOTFILES                    "$XDG_CONFIG_HOME/dotfiles"
