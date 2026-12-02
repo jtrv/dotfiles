@@ -64,7 +64,7 @@ if [[ "${ANTHROPIC_BASE_URL:-}" == *openrouter.ai* ]] && [ -n "${ANTHROPIC_AUTH_
     fi
 fi
 
-# Coloured against the auto-compact point (400k), not the 1M window; the payload omits it.
+# Percent used of the auto-compact point (400k), not the 1M window; the payload omits it.
 if [ "$ctxtok" -gt 0 ] 2>/dev/null; then
     compact=${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-400000}
     [ "$ctxwin" -gt 0 ] && [ "$ctxwin" -lt "$compact" ] && compact=$ctxwin
@@ -73,7 +73,7 @@ if [ "$ctxtok" -gt 0 ] 2>/dev/null; then
     elif [ "$ctxpct" -ge 70 ]; then ctx='\033[1;38;2;245;194;231m'
     elif [ "$ctxpct" -ge 50 ]; then ctx='\033[1;38;2;249;226;175m'
     else ctx=''; fi
-    export CC_CTX="$(printf "$ctx")󰕯 $(( ctxtok / 1000 ))k"
+    export CC_CTX="$(printf "$ctx")󰕯 ${ctxpct}%"
 fi
 
 # Prompt-cache time left: last response timestamp + 1h subscription TTL (API-key sessions are 5m).
