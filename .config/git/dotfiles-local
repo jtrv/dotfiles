@@ -14,3 +14,6 @@
   addIgnoredFile = false
 [rerere]
   autoupdate = false
+# agy writes per-machine trustedWorkspaces into the shared settings.json.
+[filter "agy-settings"]
+  clean = jq --indent 2 'del(.trustedWorkspaces)'
