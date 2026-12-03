@@ -2,7 +2,7 @@
 # agy statusline: fills the CC_* chips of Claude's starship.toml from agy's payload.
 input=$(cat)
 
-IFS=$'\x1f' read -r dir CC_MODEL ctxpct quota quota_max < <(jq -r '
+IFS=$'\x1f' read -r dir CC_GEMINI_MODEL ctxpct quota quota_max < <(jq -r '
   # Buckets that never ran report reset_in_seconds 0 (epoch reset_time).
   ([.quota // {} | to_entries[] | select(.value.reset_in_seconds > 0)
     | {five: (.key | endswith("-5h")), pct: ((1 - .value.remaining_fraction) * 100 | round)}]
@@ -12,7 +12,7 @@ IFS=$'\x1f' read -r dir CC_MODEL ctxpct quota quota_max < <(jq -r '
       ($q | map((if .five then "󰥔 " else "" end) + "\(.pct)%") | join(" ")),
       ($q | map(.pct) | max // 0) ]
   | map(tostring) | join("\u001f")' <<< "$input")
-export CC_MODEL
+[ -n "$CC_GEMINI_MODEL" ] && export CC_GEMINI_MODEL
 
 [ -n "$dir" ] && cd "$dir" 2>/dev/null
 

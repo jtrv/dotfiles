@@ -9,6 +9,7 @@ $directory\
 $git_branch\
 $git_status\
 ${env_var.CC_MODEL}\
+${env_var.CC_GEMINI_MODEL}\
 ${env_var.CC_STALE}\
 ${env_var.CC_RATE_7D}\
 ${env_var.CC_RATE_5H}\
@@ -50,6 +51,12 @@ deleted    = '[✘$count](dimmed bold red) '
 variable = "CC_MODEL"
 symbol = "󰚩 "
 style = "bold mauve"
+format = "[$symbol$env_value]($style) "
+
+[env_var.CC_GEMINI_MODEL]
+variable = "CC_GEMINI_MODEL"
+symbol = "󰚩 "
+style = "bold teal"
 format = "[$symbol$env_value]($style) "
 
 # Restart needed: newer binary (shows its version) or changed plugins/hooks/env ("config").
