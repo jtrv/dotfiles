@@ -3,7 +3,7 @@
 # Palette tables must come after this line (end of file).
 palette = "catppuccin_mocha"
 
-# CC_* values are set by statusline.sh.
+# CC_* values are set by statusline.sh, or by ~/.config/gemini/statusline.sh in agy.
 format = """
 $directory\
 $git_branch\
@@ -13,6 +13,7 @@ ${env_var.CC_STALE}\
 ${env_var.CC_RATE_7D}\
 ${env_var.CC_RATE_5H}\
 ${env_var.CC_CODEX}\
+${env_var.CC_GEMINI}\
 ${env_var.CC_OPENROUTER}\
 ${env_var.CC_CTX}\
 ${env_var.CC_CACHE}\
@@ -93,6 +94,12 @@ format = "[$symbol$env_value]($style) "
 [env_var.CC_CODEX]
 variable = "CC_CODEX"
 symbol = " "
+style = "bold teal"
+format = "[$symbol$env_value]($style) "
+
+[env_var.CC_GEMINI]
+variable = "CC_GEMINI"
+symbol = "\U000F0AE2 "
 style = "bold teal"
 format = "[$symbol$env_value]($style) "
 
