@@ -66,9 +66,6 @@ In the staging worktree, with `<this>` = this machine's branch and `<other>` = t
 
 One-time steps a branch owes at its next convergence. Repo edits (`git rm`, file edits) happen during step 5, before the checkpoint; delete the entry in the same merge. Steps that run commands touching `$HOME` (`bun remove -g`, `warehouse`) wait until after step 7's fast-forward and land as an ordinary live commit — run during step 5 they dirty tracked files in live just before the fast-forward.
 
-**morpheus**, from thiccpad's 2026-12 commits:
-- Playwright MCP for codex is user-scope, outside the repo: run the codex `mcp add` command from `PLUGINS.md`.
-
 ## Commit workflow (live `$HOME` state, on the live branch)
 
 1. **Status.** Clean tree → say so, stop.
