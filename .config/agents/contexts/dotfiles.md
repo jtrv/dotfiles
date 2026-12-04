@@ -18,7 +18,7 @@ This table is the **single source of truth** for what is machine-specific; anyth
 | Path | Ownership |
 |---|---|
 | `warehouse/arch`, `.config/pacman/` | arch machines (morpheus) |
-| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye |
+| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.0.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
 | `.config/systemd/user/*` units | owning machine; NixOS machines track none (units come from nixos-config) |
 | evdi/hermes-streaming (packages, virtual-display pinning) | morpheus. nixos-config replaces hermes with sunshine, so the `Virtual-1` pin is probably dead after cutover (unconfirmed) |
 | bun global `package.json`, cargo `.crates*` | per-machine local state — never merged. Keep this machine's side, but **report what the other side had**; if it looks like new tools rather than version drift, ask |
@@ -38,6 +38,7 @@ This table is the **single source of truth** for what is machine-specific; anyth
 | absolute tool paths in configs/scripts (`/usr/...` vs `/run/current-system/sw/...`) | shared — probe both paths at run time (see `.local/bin/tofi-run`), never fork the file per machine |
 | secret access in scripts (`secli get` on morpheus vs sops-nix `/run/secrets/*` on NixOS; agenix is gone) | per-machine. Secrets still missing from sops are listed in nixos-config `docs/plan.md`. `.local/bin/claude-deepseek`: morpheus reads `$OPENROUTER_API_KEY` (set from `secli` in `fish/conf.d/envs.fish`), NixOS branches keep `/run/secrets/openrouter-key` |
 | hardware tuning: `voxtype` model/threads, waybar height/font | per-machine hunks in otherwise shared files — `config-sweep` lists them for review, never resets them. voxtype's evdev hotkey is off on NixOS (niri binds `voxtype record toggle`), so morpheus-nixos keeps the NixOS `enabled = false` |
+| `gemini/antigravity-cli/settings.json` | shared, minus `trustedWorkspaces`: the tracked `.gitattributes` there runs the `agy-settings` clean filter (defined in `~/.config/git/dotfiles-local`), so each machine's trust list never enters the repo. A merge that changes the file rewrites it without the list; agy just asks to trust those folders again |
 | `easyeffects/*` | shared — every file is keyed by a device (autoload by alsa id, presets/irs by headphone or mic name) and inert elsewhere; union on merge, never sweep |
 | `fish/config.fish` ssh-agent fallback | morpheus (NixOS gets the agent from systemd) |
 | `fish/conf.d/aliases.fish` `wget` → `wget2` alias | morpheus (nix installs no `wget2`) |
@@ -64,6 +65,12 @@ In the staging worktree, with `<this>` = this machine's branch and `<other>` = t
 ### Pending convergence steps
 
 One-time steps a branch owes at its next convergence. Repo edits (`git rm`, file edits) happen during step 5, before the checkpoint; delete the entry in the same merge. Steps that run commands touching `$HOME` (`bun remove -g`, `warehouse`) wait until after step 7's fast-forward and land as an ordinary live commit — run during step 5 they dirty tracked files in live just before the fast-forward.
+
+**morpheus**, from thiccpad's 2026-12 commits:
+- Before step 7: the merge adds `.config/gemini/antigravity-cli/settings.json`, which agy already wrote as an untracked file, so step 7's added-path check flags it. Move it aside, fast-forward, then copy back any keys besides `statusLine` (the `agy-settings` filter keeps `trustedWorkspaces` out of the repo).
+- After step 7, from a fresh fish shell (it needs `ANTIGRAVITY_CLI_CONFIG_DIR`): `herdr integration install antigravity-cli` once `herdr integration status` shows the XDG path. Until then the tracked `hooks.json` calls a `hooks/herdr-agent-state.sh` that does not exist yet.
+- Install what the merged config calls, adding each to `warehouse/arch`/`uv`: `gitleaks` (pre-commit hook; it only warns when missing), `opentofu` (`tf` alias), `uv tool install ty` (kak's Python LSP), `jq` if absent (`agy-settings` filter; without it `config add` of agy's settings fails).
+- Kagi and Playwright MCP are user-scope, outside the repo: run the claude and codex `mcp add` commands from `PLUGINS.md`, then sign in to Kagi.
 
 ## Commit workflow (live `$HOME` state, on the live branch)
 

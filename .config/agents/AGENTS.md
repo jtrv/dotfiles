@@ -42,6 +42,7 @@ questions get plain answers.
 In-depth per-context instructions live in `~/.config/agents/contexts/`. Before working in a matching context, Read the file — do not proceed on memory of it:
 - `ui.md` — any UI/UX work on any platform: screens, pages, dashboards, artifacts, charts; taste calls, colour choices, design review. Points at the per-platform capture rigs and the `impeccable`/`color-expert` skills
 - `artifacts.md` — publishing any Artifact that collects user decisions (triage boards, review forms, note collectors)
+- `herdr.md` — creating, driving or closing herdr workspaces, tabs or panes; running a command or starting an agent in another pane; reading what other sessions' panes are doing
 - `parallel-agents.md` — spawning multiple agents that edit the same working tree
 - `long-tasks.md` — any task spanning sessions or > ~1 hour; before /compact; when resuming or handing off work
 - `e2e.md` — writing, running, or gating on end-to-end tests in any language; also read it before adding an E2E tier that may not be worth having, and before configuring any harness that starts a server of its own (E2E, screenshot/capture rigs, smoke tests)
@@ -58,9 +59,13 @@ In-depth per-context instructions live in `~/.config/agents/contexts/`. Before w
 ## Watches
 Deferred-adoption decisions ("re-check X when it matures") have probe scripts
 in `~/.config/agents/watches/` — one per watch, each printing a single line:
-`NOT-READY` / `CHECK` / `UNKNOWN` + reason. Run the probe before re-researching
-a watch topic; investigate only on `CHECK`. Adding a watch = probe script +
-pointer from the doc or memory that defers the decision.
+`NOT-READY` / `CHECK` / `UNKNOWN` + reason. `watches/run-all` runs them all
+and records the verdicts, CHECK first, in `~/.local/state/agents/watches.status`.
+To see what needs checking, read that file, and run `run-all` only when the
+file's date header is stale. Run the probe before re-researching a watch
+topic; investigate only on `CHECK`. Adding a watch = probe script + pointer
+from the doc or memory that defers the decision; a watch that is acted on
+loses its probe.
 
 ## Wiki
 `~/notes/agent-wiki` is my personal knowledge base (Karpathy LLM-wiki
@@ -92,27 +97,28 @@ Tier placement evidence: `research/2026-09-23-routing-tiers-opus-5-5-gpt-6.md`,
 | Sufficient context, straightforward | Stay here. Bulky byproduct (long test/log/grep output) → `ctx_execute`, printing the derived answer, never the dump |
 | Nontrivial plan or design ready, not yet built | `plan-refute` (its small-tactical-plan exemption applies) |
 | Implementation ready | Suggest the user run a review by a model from a different family than the one that wrote the code — a same-family reviewer shares its blind spots (user-invoked only) |
-| Repeated attempts have failed | Codex `gpt-6-astra` with the repro, evidence, and failed approaches; ask for a testable alternative explanation |
-| Substantial separable task, clear inputs and acceptance check | Codex `gpt-6.1-terra` at effort `low` (mechanical, near-zero judgment: fixtures, extraction, renames; evidence: `research/2026-11-03-gpt-6-1-terra-routing.md`) or `gpt-6.1-sol` (bounded coding or investigation needing judgment). Inspect the result. Quick tasks stay inline |
-| Substantial prose — documentation, READMEs, reports, summaries | Codex `gpt-6.1-sol` at default effort; short prose (commit/PR text, a paragraph) stays inline. Agent instructions follow the rule below. Evidence: `research/2026-09-24-prose-model-choice.md` |
-| Demanding coding work — multi-file implementation, nontrivial refactor, sustained reliability over a long task | Codex `gpt-6.1-sol`. Inspect the result |
-| Ambiguous, hard debugging, substantial independent review | Stay here if this session is on Opus 5.5 (the strongest tier); otherwise Codex `gpt-6-astra` |
+| Repeated attempts have failed | Codex `gpt-6.2-astra` at effort `xhigh` with the repro, evidence, and failed approaches; ask for a testable alternative explanation. Evidence: `research/2026-11-30-gpt-6-2-routing.md` |
+| Substantial separable task, clear inputs and acceptance check | Codex `gpt-6.1-terra` at effort `low` (mechanical, near-zero judgment: fixtures, extraction, renames; evidence: `research/2026-11-03-gpt-6-1-terra-routing.md`) or `gpt-6.1-sol` at effort `medium` (bounded coding or investigation needing judgment). Inspect the result. Quick tasks stay inline |
+| Substantial prose — documentation, READMEs, reports, summaries | Codex `gpt-6.1-sol` at effort `medium`; short prose (commit/PR text, a paragraph) stays inline. Agent instructions follow the rule below. Evidence: `research/2026-09-24-prose-model-choice.md` |
+| Demanding coding work — multi-file implementation, nontrivial refactor, sustained reliability over a long task | Codex `gpt-6.1-sol` at effort `medium`. Inspect the result |
+| Ambiguous, hard debugging, substantial independent review | Stay here if this session is on Opus 5.5 (the strongest tier); otherwise Codex `gpt-6.2-astra` at effort `xhigh` |
 | Ordered queue of separable tasks | `grind` |
-| Bounded one-shot: a cheap different-family second opinion on a diff or file, a single question, an extra refuter on a plan | Gemini `gemini-4-neon` through `agy`, effort `medium` first, `high` when medium misses; never `low`. The brief sets hard boundaries ("read X once, then answer; no other files, no commands") and names files by absolute path — read-only agy children cannot list or search. Never multi-step or long-horizon work, and never the sole plan refuter: one model is one family's blind spots. Never a coding tier — GPT-6.1 Sol matches it on FrontierCode for a fraction of the cost, time and tokens. Rationale: `research/2026-11-21-gemini-4-neon-routing.md` |
+| Bounded one-shot: a cheap different-family second opinion on a diff or file, a single question, an extra refuter on a plan | Gemini `gemini-4-neon` through `agy`, effort `medium` first, `high` when medium misses; never `low`. The brief sets hard boundaries ("read X once, then answer; no other files, no commands") and names files by absolute path — read-only agy children cannot list or search. Never the sole plan refuter: one model is one family's blind spots. Never a coding tier — GPT-6.1 Sol matches it on FrontierCode for a fraction of the cost, time and tokens. Rationale: `research/2026-11-21-gemini-4-neon-routing.md` |
 | One completion from a model no harness reaches natively (no tools, no repo access): a letter or resume draft from one plain prompt, or a named DeepSeek, Mistral, Kimi or Nemotron model | OpenRouter `<model>` through the `openrouter` skill; picks and data policy there. Evidence: `research/2026-10-23-openrouter-prose-route.md` |
 | Agent instruction changes | Follow “Agent instructions get the strongest model” below |
 
 Codex tiers for delegated tasks: Terra → Sol → Astra; a blocked worker gets more
 effort before a higher tier. Terra is the mechanical tier, not a cheap coding
-default — start coding work at Sol (`gpt-6.1-sol`) at Codex's default medium
-effort, which scored as well as its higher efforts for less. Skill-owned
+default — start coding work at Sol (`gpt-6.1-sol`) at effort `medium`, which
+scored as well as its higher efforts for less. Name the effort on every Codex
+dispatch: Codex's own default for these models is `low` (codex-cli 0.171.0). Skill-owned
 dispatch (`grind` workers, `plan-refute` refuters) is unchanged.
 
 ### Dispatch per harness
 
 | Route | Claude Code | Codex | Pi |
 |---|---|---|---|
-| Codex `<model>` | `codex:codex-rescue` with `--model <model>`, plus `--effort <effort>` when the row names one | `spawn_agent` with `model=<model>`, `fork_turns="none"` and a self-contained task brief (a per-call effort is unverified; the child may run at default medium) | `delegate` with `runner=codex`, `model=<model>`, plus `effort=<effort>` when the row names one |
+| Codex `<model>` | `codex:codex-rescue` with `--model <model>`, plus `--effort <effort>` when the row names one | `spawn_agent` with `model=<model>`, `fork_turns="none"` and a self-contained task brief (a per-call effort is unverified; the child may run at Codex's default, `low`) | `delegate` with `runner=codex`, `model=<model>`, plus `effort=<effort>` when the row names one |
 | Gemini `gemini-4-neon` | `skills/agy/scripts/agy-run --model gemini-4-neon-medium "<brief>"` (read-only by default) | the same `agy-run` script from the shell | `delegate` with `runner=agy`, `model=gemini-4-neon-medium` |
 | OpenRouter `<model>` | `skills/openrouter/scripts/openrouter-run --model <id> "<brief>"` | the same `openrouter-run` script from a shell with network | the same `openrouter-run` script from bash |
 | Cross-family review | Suggest the user run `/codex:review`, or `/codex:adversarial-review` when the approach itself is in question; for a bounded read-only Gemini pass the session runs itself, the Gemini row above | Suggest the user run `/code-review` in Claude Code (or another non-OpenAI reviewer) | `delegate` with `runner=agy` (Gemini) for a read-only review the session runs itself; or, on a non-OpenAI model, suggest the user run `codex review` |

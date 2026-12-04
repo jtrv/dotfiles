@@ -53,7 +53,7 @@ export function buildArgs(input: Task, cwd: string, output: string) {
 	if (input.effort !== undefined && input.runner !== "codex") throw new Error("effort is Codex only");
 	if (input.runner === "codex") {
 		const model = input.model ?? "gpt-6.1-sol";
-		if (!["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra"].includes(model))
+		if (!["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6.2-astra"].includes(model))
 			throw new Error("Invalid Codex model");
 		if (input.effort !== undefined && !["low", "medium", "high", "xhigh"].includes(input.effort))
 			throw new Error("Invalid Codex effort");
