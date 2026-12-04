@@ -4,3 +4,4 @@ python-lsp-server v1.15.0
 ruff v0.17.1
 skillspector v2.12.0 [required:  git+https://github.com/NVIDIA/skillspector.git]
 sqlfluff v4.4.0
+ty v0.0.112

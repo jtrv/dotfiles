@@ -106,6 +106,7 @@ git
 git-delta
 git-filter-repo
 github-cli
+gitleaks
 glab
 glib2-docs
 gnome-keyring
@@ -200,6 +201,7 @@ nvtop
 nwg-look
 obsidian
 openssh
+opentofu
 osv-scanner
 otf-font-awesome
 ouch
@@ -281,7 +283,6 @@ tailspin
 taplo-cli
 termshark
 termv-git
-terraform
 terraform-ls
 tesseract
 texlab
