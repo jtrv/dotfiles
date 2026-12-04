@@ -99,6 +99,7 @@ gamemode
 gamescope
 gammastep
 geticons-git
+ggml-vulkan
 gibo
 gifski
 gimp
@@ -159,6 +160,7 @@ linux-cachyos
 linux-cachyos-headers
 linux-firmware
 linux-firmware-qlogic
+llama-cpp
 logseq-desktop
 lostfiles
 lrzip
@@ -318,6 +320,7 @@ vhs
 vopono
 voxtype-bin
 vulkan-radeon
+vulkan-tools
 watchexec
 waybar
 wd719x-firmware
