@@ -1,0 +1,10 @@
+[Unit]
+Description=llama.cpp router server
+StopWhenUnneeded=yes
+
+[Service]
+ExecStart=/usr/bin/llama-server --models-dir %h/.cache/llama.cpp/models --host 127.0.0.1 --port 8081 -c 32768 --jinja
+# The proxy forwards the first connection as soon as this unit is "started";
+# without waiting for /health it would hit a closed port and drop the request.
+ExecStartPost=/bin/sh -c 'until curl -sf http://127.0.0.1:8081/health >/dev/null; do sleep 0.2; done'
+TimeoutStartSec=60

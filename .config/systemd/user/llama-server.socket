@@ -1,0 +1,9 @@
+[Unit]
+Description=llama.cpp router (on-demand)
+
+[Socket]
+ListenStream=127.0.0.1:8080
+Service=llama-server-proxy.service
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Socket proxy to llama.cpp router; exits when idle
+Requires=llama-server.service
+After=llama-server.service
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min 127.0.0.1:8081
