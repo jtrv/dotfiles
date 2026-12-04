@@ -97,6 +97,22 @@
     ],
     "defaultMode": "auto"
   },
+  "skillOverrides": {
+    "cache-warm": "off",
+    "caveman": "off",
+    "caveman-commit": "off",
+    "emails": "off",
+    "geiger": "off",
+    "grilling": "off",
+    "last30days": "off",
+    "unslop": "off",
+    "requesting-code-review": "off",
+    "security-audit": "off",
+    "subagent-driven-development": "off",
+    "systematic-debugging": "off",
+    "test-driven-development": "off",
+    "writing-plans": "off"
+  },
   "hooks": {
     "Notification": [
       {
@@ -321,20 +337,5 @@
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "skillOverrides": {
-    "cache-warm": "off",
-    "caveman": "off",
-    "caveman-commit": "off",
-    "emails": "off",
-    "geiger": "off",
-    "grilling": "off",
-    "last30days": "off",
-    "unslop": "off",
-    "requesting-code-review": "off",
-    "security-audit": "off",
-    "subagent-driven-development": "off",
-    "systematic-debugging": "off",
-    "test-driven-development": "off",
-    "writing-plans": "off"
-  }
+  "spinnerTipsEnabled": false
 }
