@@ -66,11 +66,8 @@ In the staging worktree, with `<this>` = this machine's branch and `<other>` = t
 
 One-time steps a branch owes at its next convergence. Repo edits (`git rm`, file edits) happen during step 5, before the checkpoint; delete the entry in the same merge. Steps that run commands touching `$HOME` (`bun remove -g`, `warehouse`) wait until after step 7's fast-forward and land as an ordinary live commit — run during step 5 they dirty tracked files in live just before the fast-forward.
 
-**morpheus**, from thiccpad's 2026-12 commits:
-- Before step 7: the merge adds `.config/gemini/antigravity-cli/settings.json`, which agy already wrote as an untracked file, so step 7's added-path check flags it. Move it aside, fast-forward, then copy back any keys besides `statusLine` (the `agy-settings` filter keeps `trustedWorkspaces` out of the repo).
-- After step 7, from a fresh fish shell (it needs `ANTIGRAVITY_CLI_CONFIG_DIR`): `herdr integration install antigravity-cli` once `herdr integration status` shows the XDG path. Until then the tracked `hooks.json` calls a `hooks/herdr-agent-state.sh` that does not exist yet.
-- Install what the merged config calls, adding each to `warehouse/arch`/`uv`: `gitleaks` (pre-commit hook; it only warns when missing), `opentofu` (`tf` alias), `uv tool install ty` (kak's Python LSP), `jq` if absent (`agy-settings` filter; without it `config add` of agy's settings fails).
-- Kagi and Playwright MCP are user-scope, outside the repo: run the claude and codex `mcp add` commands from `PLUGINS.md`, then sign in to Kagi.
+**morpheus**, from thiccpad's 2026-12-05 convergence:
+- After step 7: `wud rm zeal:tsdoc_contrib` (declined on thiccpad, unwanted on morpheus too), then run `warehouse` so `warehouse/wud` drops it.
 
 ## Commit workflow (live `$HOME` state, on the live branch)
 
