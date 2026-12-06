@@ -18,7 +18,7 @@ This table is the **single source of truth** for what is machine-specific; anyth
 | Path | Ownership |
 |---|---|
 | `warehouse/arch`, `.config/pacman/` | arch machines (morpheus) |
-| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.0.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
+| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.2.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
 | `.config/systemd/user/*` units | owning machine; NixOS machines track none (units come from nixos-config) |
 | evdi/hermes-streaming (packages, virtual-display pinning) | morpheus. nixos-config replaces hermes with sunshine, so the `Virtual-1` pin is probably dead after cutover (unconfirmed) |
 | bun global `package.json`, cargo `.crates*` | per-machine local state — never merged. Keep this machine's side, but **report what the other side had**; if it looks like new tools rather than version drift, ask |
