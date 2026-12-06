@@ -111,14 +111,16 @@ Codex tiers for delegated tasks: Terra → Sol → Astra; a blocked worker gets 
 effort before a higher tier. Terra is the mechanical tier, not a cheap coding
 default — start coding work at Sol (`gpt-6.1-sol`) at effort `medium`, which
 scored as well as its higher efforts for less. Name the effort on every Codex
-dispatch: Codex's own default for these models is `low` (codex-cli 0.171.0). Skill-owned
+dispatch: an unnamed effort falls back to `model_reasoning_effort` in
+`$CODEX_HOME/config.toml`, set to `high` on this machine (Codex's built-in
+default is `low`), which overspends on Terra and Sol work. Skill-owned
 dispatch (`grind` workers, `plan-refute` refuters) is unchanged.
 
 ### Dispatch per harness
 
 | Route | Claude Code | Codex | Pi |
 |---|---|---|---|
-| Codex `<model>` | `codex:codex-rescue` with `--model <model>`, plus `--effort <effort>` when the row names one | `spawn_agent` with `model=<model>`, `fork_turns="none"` and a self-contained task brief (a per-call effort is unverified; the child may run at Codex's default, `low`) | `delegate` with `runner=codex`, `model=<model>`, plus `effort=<effort>` when the row names one |
+| Codex `<model>` | `codex:codex-rescue` with `--model <model>`, plus `--effort <effort>` when the row names one | `spawn_agent` with `model=<model>`, `fork_turns="none"` and a self-contained task brief (a per-call effort is unverified; the child may run at the configured default, `high`) | `delegate` with `runner=codex`, `model=<model>`, plus `effort=<effort>` when the row names one |
 | Gemini `gemini-4-neon` | `skills/agy/scripts/agy-run --model gemini-4-neon-medium "<brief>"` (read-only by default) | the same `agy-run` script from the shell | `delegate` with `runner=agy`, `model=gemini-4-neon-medium` |
 | OpenRouter `<model>` | `skills/openrouter/scripts/openrouter-run --model <id> "<brief>"` | the same `openrouter-run` script from a shell with network | the same `openrouter-run` script from bash |
 | Cross-family review | Suggest the user run `/codex:review`, or `/codex:adversarial-review` when the approach itself is in question; for a bounded read-only Gemini pass the session runs itself, the Gemini row above | Suggest the user run `/code-review` in Claude Code (or another non-OpenAI reviewer) | `delegate` with `runner=agy` (Gemini) for a read-only review the session runs itself; or, on a non-OpenAI model, suggest the user run `codex review` |
