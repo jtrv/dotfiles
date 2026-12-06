@@ -20,7 +20,7 @@ open = [
 	{ run = 'xdg-open %s', desc = "Open", for = "linux" },
 ]
 reveal = [
-	{ run = '''exiftool %s1; echo "Press enter to exit"; read''', block = true, desc = "Show EXIF", for = "unix" },
+	{ run = '''mediainfo %s1; echo "Press enter to exit"; read''', block = true, desc = "Show media info", for = "unix" },
 ]
 extract = [
 	{ run = 'ya pub extract --list %s', desc = "Extract here", for = "unix" },
