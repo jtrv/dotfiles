@@ -18,7 +18,7 @@ This table is the **single source of truth** for what is machine-specific; anyth
 | Path | Ownership |
 |---|---|
 | `warehouse/arch`, `.config/pacman/` | arch machines (morpheus) |
-| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.0.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
+| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.2.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
 | `.config/systemd/user/*` units | owning machine; NixOS machines track none (units come from nixos-config) |
 | evdi/hermes-streaming (packages, virtual-display pinning) | morpheus. nixos-config replaces hermes with sunshine, so the `Virtual-1` pin is probably dead after cutover (unconfirmed) |
 | bun global `package.json`, cargo `.crates*` | per-machine local state — never merged. Keep this machine's side, but **report what the other side had**; if it looks like new tools rather than version drift, ask |
@@ -65,6 +65,9 @@ In the staging worktree, with `<this>` = this machine's branch and `<other>` = t
 ### Pending convergence steps
 
 One-time steps a branch owes at its next convergence. Repo edits (`git rm`, file edits) happen during step 5, before the checkpoint; delete the entry in the same merge. Steps that run commands touching `$HOME` (`bun remove -g`, `warehouse`) wait until after step 7's fast-forward and land as an ordinary live commit — run during step 5 they dirty tracked files in live just before the fast-forward.
+
+**morpheus**, from thiccpad's 2026-12-05 convergence:
+- After step 7: `wud rm zeal:tsdoc_contrib` (declined on thiccpad, unwanted on morpheus too), then run `warehouse` so `warehouse/wud` drops it.
 
 ## Commit workflow (live `$HOME` state, on the live branch)
 
