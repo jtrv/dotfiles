@@ -2,15 +2,17 @@
 input=$(cat)
 
 # \x1f, not tab: IFS whitespace would merge empty fields and shift the rest.
-IFS=$'\x1f' read -r dir CC_MODEL added removed rate5h rate7d ctxtok ctxwin transcript < <(jq -r '[
+IFS=$'\x1f' read -r dir CC_MODEL effort added removed rate5h rate7d ctxtok ctxwin transcript < <(jq -r '[
     (.workspace.current_dir // .cwd // ""), (.model.display_name // ""),
+    ((.effort | if type == "object" then .level elif type == "string" then . else null end) // ""),
     (.cost.total_lines_added // 0), (.cost.total_lines_removed // 0),
     ((.rate_limits.five_hour.used_percentage | numbers | round) // ""),
     ((.rate_limits.seven_day.used_percentage | numbers | round) // ""),
     (.context_window.total_input_tokens // 0), (.context_window.context_window_size // 0),
     (.transcript_path // "")
   ] | map(tostring) | join("\u001f")' <<< "$input")
-export CC_MODEL
+[ -n "$CC_MODEL" ] && export CC_MODEL
+[ -n "$effort" ] && export CC_EFFORT="(${effort^})"
 
 [ -n "$dir" ] && cd "$dir" 2>/dev/null
 
@@ -116,5 +118,9 @@ fi
 
 # Mirrors the cholo hook's own on/off test.
 [ "${CHOLO_OFF:-}" != 1 ] && [ -f "$HOME/.config/agents/skills/cholo/SKILL.md" ] && export CC_CHOLO=cholo
+
+[ -n "${CC_RATE_7D:-}${CC_RATE_5H:-}${CC_CODEX:-}${CC_OPENROUTER:-}" ] && export CC_QUOTA_SEP=1
+[ -n "${CC_CTX:-}${CC_CACHE:-}" ] && export CC_CTX_SEP=1
+[ -n "${CC_CHOLO:-}${CC_LINES:-}" ] && export CC_EXTRA_SEP=1
 
 STARSHIP_CONFIG="$HOME/.config/claude/statusline/starship.toml" starship prompt
