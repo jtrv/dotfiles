@@ -90,8 +90,9 @@ if [ -f "$transcript" ]; then
     fi
 fi
 
-# Restart chip: claude never reloads its binary, plugins, hooks or env, not even on /clear.
-# First render per process (pid + start time) snapshots the config; later renders compare.
+# Restart chip: claude never reloads its binary or env, nor plugins and hooks short of /reload-plugins.
+# First render per exec snapshots the config; later renders compare. /restart execs in place,
+# keeping pid and start time, so the key also takes the stack address, which each exec moves.
 # Only keys a running process won't pick up are hashed, so /model writes don't trip it.
 claude_pid=$PPID
 for _ in 1 2 3; do
@@ -105,7 +106,7 @@ if [ "$(cat /proc/$claude_pid/comm 2>/dev/null)" = claude ]; then
     loaded=$( { jq -cS '[.enabledPlugins, .hooks, .env]' "$cfg/settings.json"
                 jq -cS '.plugins | map_values(map(.version))' "$cfg/plugins/installed_plugins.json"
               } 2>/dev/null | cksum)
-    snap="${XDG_RUNTIME_DIR:-/tmp}/claude-statusline/$claude_pid-$(awk '{print $22}' /proc/$claude_pid/stat)"
+    snap="${XDG_RUNTIME_DIR:-/tmp}/claude-statusline/$claude_pid-$(awk '{print $22 "-" $28}' /proc/$claude_pid/stat)"
     [ -f "$snap" ] || { mkdir -p "${snap%/*}"; printf '%s\n' "$loaded" > "$snap"; }
     stale=""
     [ -n "$installed" ] && [ "$running" != "$installed" ] && stale="${installed##*/}"
