@@ -50,6 +50,7 @@ cancel = ["Escape"] # Cancel, deselect, or exit drawing mode.
 toggle_fill = ["f"] # Toggle shape fill or text background.
 toggle_whiteboard = ["w"]
 toggle_freeze = ["p"]
+toggle_presentation = []
 toggle_eraser = ["e"]
 clear = ["c"]
 
@@ -77,6 +78,7 @@ text_end = ["Ctrl+End", "Alt+greater"]
 # Opacity: 0.05 to 1. Roundness: 0 (sharp) to 1 (round).
 
 [tools.pen]
+primitive = "pen"
 # size = 5
 # opacity = 1
 roundness = 1
@@ -90,6 +92,7 @@ cursor.visible = false
 # stops.roundness = []
 
 [tools.line]
+primitive = "line"
 # size = 5
 # opacity = 1
 roundness = 0.5
@@ -103,6 +106,7 @@ roundness = 0.5
 # stops.roundness = []
 
 [tools.arrow]
+primitive = "arrow"
 # size = 5
 # opacity = 1
 roundness = 0.25
@@ -116,6 +120,7 @@ cursor.visible = false
 # stops.roundness = []
 
 [tools.triangle]
+primitive = "triangle"
 # size = 5
 # opacity = 1
 roundness = 0
@@ -130,6 +135,7 @@ roundness = 0
 # stops.roundness = []
 
 [tools.rectangle]
+primitive = "rectangle"
 # size = 5
 # opacity = 1
 roundness = 0.1
@@ -144,6 +150,7 @@ roundness = 0.1
 # stops.roundness = []
 
 [tools.ellipse]
+primitive = "ellipse"
 # size = 5
 # opacity = 1
 # filled = false
@@ -155,6 +162,7 @@ roundness = 0.1
 # stops.opacity = []
 
 [tools.text]
+primitive = "text"
 size = 16
 # opacity = 1
 roundness = 0.1
@@ -174,6 +182,7 @@ font.style = "normal" # normal, italic, oblique.
 font.features = {} # OpenType features, such as { tnum = 1, liga = 0 }.
 
 [tools.eraser]
+primitive = "eraser"
 size = 10
 cursor.visible = false
 # size_range = { min = 1, max = 100 }
@@ -181,4 +190,5 @@ cursor.visible = false
 # stops.size = []
 
 [tools.select]
+primitive = "select"
 # cursor.visible = true
