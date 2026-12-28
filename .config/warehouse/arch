@@ -135,6 +135,7 @@ irqbalance
 iw
 jless
 jp2a
+julia
 just
 kakoune
 kdeconnect
@@ -215,7 +216,6 @@ passt
 pastel
 pbzip2
 perf
-perl-image-exiftool
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -327,6 +327,8 @@ wd719x-firmware
 webtorrent-mpv-hook
 wget2
 whosthere-bin
+wine
+winetricks
 wiremix
 wireplumber
 wireproxy
