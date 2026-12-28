@@ -1,4 +1,5 @@
 "$schema" = 'https://starship.rs/config-schema.json'
+add_newline = false
 
 # Palette tables must come after this line (end of file).
 palette = "catppuccin_mocha"
@@ -10,14 +11,18 @@ $git_branch\
 $git_status\
 ${env_var.CC_MODEL}\
 ${env_var.CC_GEMINI_MODEL}\
+${env_var.CC_EFFORT}\
 ${env_var.CC_STALE}\
+${env_var.CC_QUOTA_SEP}\
 ${env_var.CC_RATE_7D}\
 ${env_var.CC_RATE_5H}\
 ${env_var.CC_CODEX}\
 ${env_var.CC_GEMINI}\
 ${env_var.CC_OPENROUTER}\
+${env_var.CC_CTX_SEP}\
 ${env_var.CC_CTX}\
 ${env_var.CC_CACHE}\
+${env_var.CC_EXTRA_SEP}\
 ${env_var.CC_CHOLO}\
 ${env_var.CC_LINES}"""
 
@@ -51,13 +56,18 @@ deleted    = '[✘$count](dimmed bold red) '
 variable = "CC_MODEL"
 symbol = "󰚩 "
 style = "bold mauve"
-format = "[$symbol$env_value]($style) "
+format = "[│](surface2) [$symbol$env_value]($style) "
 
 [env_var.CC_GEMINI_MODEL]
 variable = "CC_GEMINI_MODEL"
 symbol = "󰚩 "
 style = "bold teal"
-format = "[$symbol$env_value]($style) "
+format = "[│](surface2) [$symbol$env_value]($style) "
+
+[env_var.CC_EFFORT]
+variable = "CC_EFFORT"
+style = "subtext0"
+format = "[$env_value]($style) "
 
 # Restart needed: newer binary (shows its version) or changed plugins/hooks/env ("config").
 [env_var.CC_STALE]
@@ -65,6 +75,18 @@ variable = "CC_STALE"
 symbol = "󰜉 "
 style = "bold yellow"
 format = "[$symbol$env_value]($style) "
+
+[env_var.CC_QUOTA_SEP]
+variable = "CC_QUOTA_SEP"
+format = "[│](surface2) "
+
+[env_var.CC_CTX_SEP]
+variable = "CC_CTX_SEP"
+format = "[│](surface2) "
+
+[env_var.CC_EXTRA_SEP]
+variable = "CC_EXTRA_SEP"
+format = "[│](surface2) "
 
 # CTX and CACHE carry their glyph inside the value so it repaints with the digits.
 [env_var.CC_CTX]
