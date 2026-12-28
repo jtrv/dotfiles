@@ -146,6 +146,8 @@ keymap = [
   { on = [ "Y", "d" ], run = "copy dirname",          desc = "Copy the path of the parent directory" },
   { on = [ "Y", "f" ], run = "copy filename",         desc = "Copy the name of the file" },
   { on = [ "Y", "n" ], run = "copy name_without_ext", desc = "Copy the name of the file without the extension" },
+  { on = [ "Y", "c" ], run = "shell -- wl-copy < %h",  desc = "Copy the file contents to the clipboard" },
+  { on = [ "Y", "u" ], run = "shell -- wl-copy --type text/uri-list file://%h", desc = "Copy the file to the clipboard as a URI" },
 
   # Find
   { on = [ "/" ],     run = "find --smart" },

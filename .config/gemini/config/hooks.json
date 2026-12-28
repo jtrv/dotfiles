@@ -1,7 +1,24 @@
 {
   "agents-pretool": {
     "PreToolUse": [
-      { "matcher": "*", "hooks": [{ "command": "bash ~/.config/agents/hooks/agy-pretool.sh", "timeout": 10 }] }
+      {
+        "hooks": [
+          {
+            "command": "bash ~/.config/agents/hooks/agy-pretool.sh",
+            "timeout": 10
+          }
+        ],
+        "matcher": "*"
+      }
+    ]
+  },
+  "herdr": {
+    "PreInvocation": [
+      {
+        "command": "bash '/home/sugimoto/.config/gemini/config/hooks/herdr-agent-state.sh' session",
+        "timeout": 10,
+        "type": "command"
+      }
     ]
   }
 }

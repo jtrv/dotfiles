@@ -1,6 +1,6 @@
 # Python verify loop
 
-Stack: `uv` (env/runner) + `ruff` (format + lint) + `basedpyright` (types) + `pytest`.
+Stack: `uv` (env/runner) + `ruff` (format + lint) + `ty` (types) + `pytest`.
 Everything runs through `uv run` / `uv tool` — never bare `pip`/`python`.
 
 ## 1. The gate
@@ -10,7 +10,7 @@ One command, ideally a mise task (`mise run check`) so it's discoverable and can
 ```sh
 uv run ruff format --check .
 uv run ruff check .
-uv run basedpyright
+uv run ty check
 uv run pytest -q
 ```
 
@@ -20,23 +20,36 @@ drift a stale venv would hide.
 
 **Strictness parity with clippy `-D warnings`:**
 
-- ruff: broad `lint.select` (at minimum `E,W,F,I,UP,B,SIM,RUF,PTH,FBT,TRY,C4,PIE,PERF`
-  — lint rules beat prose: pathlib, boolean traps, exception style, comprehension and
+- ruff: broad `lint.select` (at minimum `E,W,F,I,UP,B,SIM,RUF,PTH,FBT,TRY,C4,PIE,PERF,ANN`
+  — lint rules beat prose: annotations, pathlib, boolean traps, exception style, comprehension and
   perf idioms are enforced, not requested), zero violations,
   **no per-file-ignores dumping ground**. `# noqa: RULE` is the `#[allow]` analog —
   rule code mandatory (`lint.unfixable` aside, enforce via `RUF100` unused-noqa +
   ruff's `noqa` requires-code behavior), documented reason, last resort.
-- basedpyright: `typeCheckingMode = "recommended"` (or `"all"`), every diagnostic
-  `"error"`. Three load-bearing settings:
-  - `reportIgnoreCommentWithoutRule = "error"` — bare ignores are a gate failure.
-  - `reportUnnecessaryTypeIgnoreComment = "error"` — stale suppressions are a gate
-    failure (the RUF100 analog; verified live on 1.39.0).
-  - leave `enableTypeIgnoreComments` off (default) so blanket `# type: ignore`
-    doesn't work at all; suppressions are `# pyright: ignore[ruleName]` only.
+- ty: every rule an error. ty has no strict mode and never flags unannotated
+  code — ruff's `ANN` group is what makes annotations mandatory.
+
+  ```toml
+  [tool.ty.rules]
+  all = "error"
+
+  [tool.ty.analysis]
+  respect-type-ignore-comments = false
+  ```
+
+  - `all = "error"` turns on `blanket-ignore-comment` (bare `# ty: ignore` fails)
+    and `unused-ignore-comment` (stale suppressions fail, the RUF100 analog), plus
+    the opt-in strict rules (`unsound-return`, `missing-type-argument`,
+    `redundant-condition`, …).
+  - `respect-type-ignore-comments = false` — otherwise a blanket `# type: ignore`
+    silently suppresses; suppressions are `# ty: ignore[rule-name]` only.
+  - Known gap vs basedpyright `all`: no `reportUnknown*` equivalent, so `Any`
+    leaking in from untyped dependencies passes silently. Wrap such libraries at
+    the boundary (see "Parse, don't validate").
 - **Tests are type-checked too** — fixture/mock type drift should be red before
-  pytest runs. New code: annotate test params (strict mode requires it). Legacy
-  suites: relax *only* the missing/unknown-annotation rules for `tests/` via a
-  scoped `executionEnvironments` override — never exclude `tests/` wholesale, which
+  pytest runs. New code: annotate test params (`ANN` requires it). Legacy
+  suites: relax *only* `ANN` for `tests/` via a scoped per-file ignore — never
+  exclude `tests/` from ty wholesale, which
   hides the drift the check exists to catch.
 - pytest runtime warnings are errors:
 
@@ -53,32 +66,18 @@ drift a stale venv would hide.
   `pytest.warns(...)` and `@pytest.mark.filterwarnings` are the per-test escape
   hatches. `xfail_strict` makes an XPASS a failure, not silent green.
 - **One version of truth:** `requires-python` (lower bound = oldest supported
-  version) plus `.python-version`. ruff infers `target-version` from the
-  `requires-python` lower bound automatically; basedpyright **never reads it** — it
-  defaults to the venv interpreter, silently approving syntax older supported
-  interpreters reject. Set `pythonVersion` explicitly to the same lower bound.
-- **No baseline files.** basedpyright has `--writebaseline`; never run it. A baseline
-  converts today's entire debt into permanently invisible passes. If a repo already
-  has `.basedpyright/baseline.json`, treat it as gate-rot to burn down, and add
-  `test ! -e .basedpyright/baseline.json` to the gate meanwhile.
+  version) plus `.python-version`. ruff and ty both take their target version from
+  the `requires-python` lower bound; don't also set `python-version` in
+  `[tool.ty.environment]` — two numbers drift.
+- **No baselines or bulk suppression.** ty has a `baseline` setting and
+  `ty check --add-ignore`; never use either. They convert today's entire debt into
+  permanently invisible passes. A repo that already has one: treat it as gate-rot
+  to burn down.
 - Exhaustiveness: `match` over enums/unions ends in `case _: assert_never(x)`
   (`typing.assert_never`) — adding a variant must be a type error, the sealed-`when`
   analog.
-- Editor = gate: install `basedpyright-langserver`, not Pylance — spec disagreements
+- Editor = gate: use ty's language server (`ty server`), not Pylance — spec disagreements
   between engines generate noise that trains you to ignore squiggles.
-
-**Large-repo escape hatch:** basedpyright is pyright-speed (minutes on 100k+ LOC).
-If the gate crosses ~30s of type checking, switch to `pyrefly` (Rust, ~50x faster,
-1.0-stable, same zero-warning discipline) and accept its one gap: suppression codes
-can't be *required*, so police bare `# pyrefly: ignore` with a grep step in the gate.
-Never adopt pyrefly's baseline/bulk-suppress features (`pyrefly suppress`,
-`--baseline`) — same rot, shinier tooling.
-
-**Watchlist:** `ty` (Astral) — re-evaluate when it hits 1.0 *and* closes two gaps:
-spec conformance (~76% as of 2026-07) and strict inference on unannotated code.
-It's the natural fit for the uv/ruff stack once mature. Before re-researching,
-run `~/.config/agents/watches/ty.sh` (one line: NOT-READY / CHECK);
-investigate only on CHECK.
 
 ## 2. Cadence
 
@@ -86,14 +85,14 @@ Narrow first, gate before commit:
 
 ```sh
 uv run ruff check --fix path/touched.py && uv run ruff format path/touched.py
-uv run basedpyright path/touched.py          # types on touched files
+uv run ty check path/touched.py              # types on touched files
 uv run pytest tests/test_touched.py -x -q    # touched tests only
 mise run check                               # full gate, pre-commit
 ```
 
 **Failures:** `pytest --tb=short` for the assertion + first repo frame; add
 `--junitxml=build/test-results.xml` in CI so failures are greppable, don't scroll
-console output. ruff and basedpyright both print `file:line:rule` directly.
+console output. ruff prints `file:line:rule` directly; ty does with `--output-format concise`.
 
 ## 3. Named idioms
 

@@ -8,7 +8,8 @@ if status is-interactive
     set -l f $__fish_cache_dir/init/$name.fish
     if not test -r $f; or not read -l first <$f; or test "$first" != "$key"
       mkdir -p (path dirname $f)
-      begin; echo $key; $argv[2..]; end >$f.tmp; and mv $f.tmp $f
+      # `command`: aliases.fish makes mv interactive, which would hang new shells
+      begin; echo $key; $argv[2..]; end >$f.tmp; and command mv -f $f.tmp $f
     end
     source $f
   end

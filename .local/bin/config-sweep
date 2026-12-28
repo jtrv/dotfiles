@@ -72,6 +72,7 @@ mixed='
 .config/voxtype/config.toml
 .config/waybar/style.css
 .local/bin/brostak
+.local/bin/claude-deepseek
 .local/bin/exercism-dl
 .local/bin/lutris-sgdb
 .local/bin/nws-discussion

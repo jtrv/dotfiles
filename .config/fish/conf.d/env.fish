@@ -17,13 +17,13 @@ set -gx PUB_CACHE         "$XDG_CACHE_HOME/pub"
 set -gx TEXMFVAR          "$XDG_CACHE_HOME/texlive/texmf-var"
 
 # Config
+set -gx ANTIGRAVITY_CLI_CONFIG_DIR  "$XDG_CONFIG_HOME/gemini/config"
 set -gx AWS_CONFIG_FILE             "$XDG_CONFIG_HOME/aws/config"
 set -gx AWS_SHARED_CREDENTIALS_FILE "$XDG_CONFIG_HOME/aws/credentials"
 set -gx BUNDLE_USER_CONFIG          "$XDG_CONFIG_HOME/bundle"
 set -gx CLAUDE_CONFIG_DIR           "$XDG_CONFIG_HOME/claude"
 set -gx PI_CODING_AGENT_DIR         "$XDG_CONFIG_HOME/pi/agent"
 set -gx CONTEXT_MODE_DIR            "$XDG_STATE_HOME/context-mode"
-# context-mode ignores the override in silence unless the directory already exists
 test -d $CONTEXT_MODE_DIR; or mkdir -p $CONTEXT_MODE_DIR
 set -gx DOCKER_CONFIG               "$XDG_CONFIG_HOME/docker"
 set -gx DOTFILES                    "$XDG_CONFIG_HOME/dotfiles"

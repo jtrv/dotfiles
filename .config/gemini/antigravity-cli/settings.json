@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"/home/sugimoto/.config/gemini/statusline.sh\""
+  }
+}
