@@ -25,8 +25,8 @@ Building, packaging and contributing with Nix on these machines: nixpkgs work in
 - **A repo's mise tasks come first.** In `nixos-config` never run raw
   `nix build`, `nixos-rebuild switch` or `nix flake update`; use
   `mise run build|check|switch|update`. `update` with no arguments bumps every
-  flake input; `update nixpkgs` bumps just that one, locking from the local clone
-  instead of GitHub. `build`/`switch` run `nh`, which already shows build
+  flake input; `update nixpkgs` bumps just that one, from the channel tarball.
+  `build`/`switch` run `nh`, which already shows build
   progress and the package diff. With no matching task, ask or propose one.
   nixpkgs itself has no tasks, so plain `nix-build` is fine there.
 - Local package overrides, including test-skips for packages Hydra hasn't built,
