@@ -40,7 +40,7 @@ questions get plain answers.
 
 ## Contexts
 In-depth per-context instructions live in `~/.config/agents/contexts/`. Before working in a matching context, Read the file — do not proceed on memory of it:
-- `ui.md` — any UI/UX work on any platform: screens, pages, dashboards, artifacts, charts; taste calls, colour choices, design review. Points at the per-platform capture rigs and the `impeccable`/`color-expert` skills
+- `ui.md` — any UI/UX work on any platform: screens, pages, dashboards, artifacts, charts; taste calls, colour choices, design review. Points at the per-platform capture rigs and the `impeccable` skill
 - `artifacts.md` — publishing any Artifact that collects user decisions (triage boards, review forms, note collectors)
 - `herdr.md` — creating, driving or closing herdr workspaces, tabs or panes; running a command or starting an agent in another pane; reading what other sessions' panes are doing
 - `parallel-agents.md` — spawning multiple agents that edit the same working tree
