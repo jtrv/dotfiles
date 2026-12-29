@@ -90,28 +90,29 @@ Read `contexts/harnesses.md` before changing routes or tier placement.
 A delegated worker does its task and does not route onward.
 Dispatch and escalation rationale: `research/2026-09-15-routing-instruction-fixes.md`.
 Tier placement evidence: `research/2026-09-23-routing-tiers-opus-5-5-gpt-6.md`,
-`research/2026-09-29-gpt-6-1-sol-routing.md`.
+`research/2026-09-29-gpt-6-1-sol-routing.md`,
+`research/2026-12-28-opus-5-6-sonnet-5-6-gemini-helium-routing.md`.
 
 | Situation | Route |
 |---|---|
 | Sufficient context, straightforward | Stay here. Bulky byproduct (long test/log/grep output) → `ctx_execute`, printing the derived answer, never the dump |
 | Nontrivial plan or design ready, not yet built | `plan-refute` (its small-tactical-plan exemption applies) |
 | Implementation ready | Suggest the user run a review by a model from a different family than the one that wrote the code — a same-family reviewer shares its blind spots (user-invoked only) |
-| Repeated attempts have failed | Codex `gpt-6.2-astra` at effort `xhigh` with the repro, evidence, and failed approaches; ask for a testable alternative explanation. Evidence: `research/2026-11-30-gpt-6-2-routing.md` |
-| Substantial separable task, clear inputs and acceptance check | Codex `gpt-6.1-terra` at effort `low` (mechanical, near-zero judgment: fixtures, extraction, renames; evidence: `research/2026-11-03-gpt-6-1-terra-routing.md`) or `gpt-6.1-sol` at effort `medium` (bounded coding or investigation needing judgment). Inspect the result. Quick tasks stay inline |
+| Repeated attempts have failed | Codex `gpt-6.3-astra` at effort `high` with the repro, evidence, and failed approaches; ask for a testable alternative explanation. Evidence: `research/2026-12-14-gpt-6-3-astra-routing.md` |
+| Substantial separable task, clear inputs and acceptance check | Codex `gpt-6.1-terra` at effort `low` (mechanical, near-zero judgment: fixtures, extraction, renames; evidence: `research/2026-11-03-gpt-6-1-terra-routing.md`) or Claude `sonnet` at effort `high` (bounded coding or investigation needing judgment; evidence: `research/2026-12-28-opus-5-6-sonnet-5-6-gemini-helium-routing.md`). Inspect the result. Quick tasks stay inline |
 | Substantial prose — documentation, READMEs, reports, summaries | Codex `gpt-6.1-sol` at effort `medium`; short prose (commit/PR text, a paragraph) stays inline. Agent instructions follow the rule below. Evidence: `research/2026-09-24-prose-model-choice.md` |
-| Demanding coding work — multi-file implementation, nontrivial refactor, sustained reliability over a long task | Codex `gpt-6.1-sol` at effort `medium`. Inspect the result |
-| Ambiguous, hard debugging, substantial independent review | Stay here if this session is on Opus 5.5 (the strongest tier); otherwise Codex `gpt-6.2-astra` at effort `xhigh` |
+| Demanding coding work — multi-file implementation, nontrivial refactor, sustained reliability over a long task | Claude `sonnet` at effort `high`. Inspect the result |
+| Ambiguous, hard debugging, substantial independent review | Stay here if this session is on the strongest model named under “Agent instructions get the strongest model”; otherwise Codex `gpt-6.3-astra` at effort `high` |
 | Ordered queue of separable tasks | `grind` |
 | Bounded one-shot: a cheap different-family second opinion on a diff or file, a single question, an extra refuter on a plan | Gemini `gemini-4-neon` through `agy`, effort `medium` first, `high` when medium misses; never `low`. The brief sets hard boundaries ("read X once, then answer; no other files, no commands") and names files by absolute path — read-only agy children cannot list or search. Never the sole plan refuter: one model is one family's blind spots. Never a coding tier — GPT-6.1 Sol matches it on FrontierCode for a fraction of the cost, time and tokens. Rationale: `research/2026-11-21-gemini-4-neon-routing.md` |
 | One completion from a model no harness reaches natively (no tools, no repo access): a letter or resume draft from one plain prompt, or a named DeepSeek, Mistral, Kimi or Nemotron model | OpenRouter `<model>` through the `openrouter` skill; picks and data policy there. Evidence: `research/2026-10-23-openrouter-prose-route.md` |
 | Agent instruction changes | Follow “Agent instructions get the strongest model” below |
 
-Codex tiers for delegated tasks: Terra → Sol → Astra; a blocked worker gets more
+Tiers for delegated tasks: Terra → Sonnet → Astra; a blocked worker gets more
 effort before a higher tier. Terra is the mechanical tier, not a cheap coding
-default — start coding work at Sol (`gpt-6.1-sol`) at effort `medium`, which
-scored as well as its higher efforts for less. Name the effort on every Codex
-dispatch: an unnamed effort falls back to `model_reasoning_effort` in
+default — start coding work at Claude `sonnet` (Sonnet 5.6) at effort `high`.
+`gpt-6.1-sol` at effort `medium` keeps delegated prose only. Name the effort on
+every Claude `sonnet` and Codex dispatch. On Codex, an unnamed effort falls back to `model_reasoning_effort` in
 `$CODEX_HOME/config.toml`, set to `high` on this machine (Codex's built-in
 default is `low`), which overspends on Terra and Sol work. Skill-owned
 dispatch (`grind` workers, `plan-refute` refuters) is unchanged.
@@ -121,9 +122,10 @@ dispatch (`grind` workers, `plan-refute` refuters) is unchanged.
 | Route | Claude Code | Codex | Pi |
 |---|---|---|---|
 | Codex `<model>` | `codex:codex-rescue` with `--model <model>`, plus `--effort <effort>` when the row names one | `spawn_agent` with `model=<model>`, `fork_turns="none"` and a self-contained task brief (a per-call effort is unverified; the child may run at the configured default, `high`) | `delegate` with `runner=codex`, `model=<model>`, plus `effort=<effort>` when the row names one |
+| Claude `sonnet` | `Agent` tool, default type, with `model: "sonnet"` and `effort: "high"`; `isolation: "worktree"` when parallel | `claude -p --model sonnet --effort high --permission-mode acceptEdits "<brief>" </dev/null` from a shell with network | the same `claude -p` command from bash (`delegate` has no Claude runner) |
 | Gemini `gemini-4-neon` | `skills/agy/scripts/agy-run --model gemini-4-neon-medium "<brief>"` (read-only by default) | the same `agy-run` script from the shell | `delegate` with `runner=agy`, `model=gemini-4-neon-medium` |
 | OpenRouter `<model>` | `skills/openrouter/scripts/openrouter-run --model <id> "<brief>"` | the same `openrouter-run` script from a shell with network | the same `openrouter-run` script from bash |
-| Cross-family review | Suggest the user run `/codex:review`, or `/codex:adversarial-review` when the approach itself is in question; for a bounded read-only Gemini pass the session runs itself, the Gemini row above | Suggest the user run `/code-review` in Claude Code (or another non-OpenAI reviewer) | `delegate` with `runner=agy` (Gemini) for a read-only review the session runs itself; or, on a non-OpenAI model, suggest the user run `codex review` |
+| Cross-family review | Suggest the user run `/codex:review`, or `/codex:adversarial-review` when the approach itself is in question; for a bounded read-only Gemini pass the session runs itself, the Gemini row above | Suggest the user run `/code-review` in Claude Code (or another non-OpenAI reviewer); for code a Claude `sonnet` worker wrote, `codex review` instead | `delegate` with `runner=agy` (Gemini) for a read-only review the session runs itself; or, on a non-OpenAI model, suggest the user run `codex review` |
 | `grind` | the `grind` skill | the `grind` skill, one fresh `spawn_agent` per task | the `grind` skill's in-session loop, one `delegate` child with `mode=write` per task; inspect its result before continuing |
 | Fresh-context worker (one task, no parent reasoning, may edit) | `Agent` tool, default type; `isolation: "worktree"` when parallel | `spawn_agent` with `fork_turns="none"` | `delegate` with `mode=write` (its own worktree) |
 | Cross-family refuter (read-only; a family other than the session's own model) | `codex exec --sandbox read-only` (shape in the `plan-refute` skill); `agy-run` as a third family, never the only one | `claude -p --allowedTools=Read,Grep,Glob "<brief>" </dev/null`; `agy-run` as a third family | `delegate` with `runner=codex` or `runner=agy`, read-only |
@@ -137,7 +139,7 @@ Model choice inside a route follows the routing table above, not the skill.
 ## Agent instructions get the strongest model
 Creating or substantively redesigning a skill, a context file, this file, a
 harness routing table, or an agent/subagent definition is done by the most
-capable model available (currently Claude Opus 5.5) — never delegated down a
+capable model available (currently Claude Opus 5.6) — never delegated down a
 tier to save cost. These
 files steer every future session that loads them, so a flaw in one is paid
 again on each use, and it fails quietly: a vague trigger or a wrong rule looks

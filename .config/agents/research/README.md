@@ -21,6 +21,8 @@ pointer back to the report that justified it.
 - `lessons-from-memory.md` — what past sessions learned about running these agents, pulled from per-project memory and the `.remember` logs, each entry with its source.
 
 ### Delegation and subagents
+- `2026-12-28-opus-5-6-sonnet-5-6-gemini-helium-routing.md` — Opus 5.6 replaces Opus 5.5 as strongest tier; Gemini Helium takes no row; Sonnet 5.6 (high) replaces GPT-6.1 Sol on both coding rows, Sol keeps prose; no local probe.
+- `2026-12-14-gpt-6-3-astra-routing.md` — GPT-6.3 Astra (high) replaces GPT-6.2 Astra (xhigh): better on all four AA metrics (index 53.6 vs 53.1 at 67% cost, 64% time, 68% tokens); xhigh adds nothing over high; Sol rows unchanged (no AA row for GPT-6.1 Sol medium); no local probe yet.
 - `2026-11-30-gpt-6-2-routing.md` — GPT-6.2 Astra (xhigh) replaces GPT-6 Astra (equal AA index at 42% cost, 65% time, 89% tokens); GPT-6.2 Sol, Gemini 4 Carbon and the agy orchestrators take no row; Codex's own default effort is `low`, so every Codex route and `scouts-run` now names its effort; planted-root-cause debugging probe.
 - `2026-11-30-fable-5-2-routing.md` — Fable 5.2 takes no row: Claude Code requires metered usage credits for it (declined), API price is 2× Opus 5.5 for an equal AA index; Opus 5.5 stays strongest tier; reopen via `watches/fable-subscription.sh`.
 - `2026-11-21-gemini-4-neon-routing.md` — Gemini 4 Neon replaces Argon on the agy one-shot row (better on all four AA metrics); Hydrogen takes no row; still no coding tier (GPT-6.1 Sol level on FrontierCode 2.0 at a fraction of cost/time/tokens); AA snapshot with FrontierCode 2.0, rebuilt planted-flaw probe.
