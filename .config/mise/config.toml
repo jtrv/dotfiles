@@ -6,6 +6,7 @@
 [tools]
 usage = "latest"  # mise completion dependency
 bun = "latest"
+python = "latest"
 
 [settings]
 env_file = '.env'

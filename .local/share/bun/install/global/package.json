@@ -1,25 +1,14 @@
 {
   "dependencies": {
-    "@firecrawl/anydoc": "^0.2.4",
-    "@nestjs/cli": "^12.0.3",
-    "@stylelint/language-server": "^1.1.1",
-    "@typescript-eslint/eslint-plugin": "^8.70.0",
-    "caniuse-lite": "^1.0.30001810",
-    "depcheck": "^1.4.7",
-    "emmet-cli": "^1.2.1",
-    "knip": "^6.37.0",
-    "lsp-pi": "^1.0.5",
+    "@firecrawl/anydoc": "0.2.5",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "caniuse-lite": "1.0.30001835",
+    "emmet-cli": "1.2.1",
+    "knip": "6.57.0",
+    "lsp-pi": "1.0.5",
     "madge": "8.0.0",
-    "prisma": "^8.0.0-rc.15",
-    "purgecss": "^8.0.0",
-    "slopless": "^0.2.38",
-    "stylelint-config-standard": "^40.0.0",
-    "stylelint_d": "^3.2.0",
-    "supabase": "^2.117.0",
-    "ts-node": "^10.9.2",
-    "unocss-language-server": "^0.1.9",
-    "vercel": "^59.23.2",
-    "webtorrent-mpv-hook": "^1.4.7"
+    "stylelint-config-standard": "41.1.0",
+    "vercel": "69.6.1"
   },
   "trustedDependencies": [
     "@anthropic-ai/claude-code",
