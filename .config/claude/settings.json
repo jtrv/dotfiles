@@ -111,7 +111,17 @@
     "subagent-driven-development": "off",
     "systematic-debugging": "off",
     "test-driven-development": "off",
-    "writing-plans": "off"
+    "writing-plans": "off",
+    "convert-documents-to-markdown": "off",
+    "flutter": "off",
+    "go": "off",
+    "kotlin": "off",
+    "rust": "off",
+    "typescript": "off",
+    "python": "off",
+    "tutor": "off",
+    "cholo": "off",
+    "scouts": "off"
   },
   "hooks": {
     "Notification": [
@@ -267,7 +277,7 @@
   "enabledPlugins": {
     "codex@openai-codex": true,
     "context-mode@context-mode": true,
-    "context7@claude-plugins-official": true,
+    "context7@claude-plugins-official": false,
     "gopls-lsp@claude-plugins-official": false,
     "learning-output-style@claude-plugins-official": false,
     "playwright@claude-plugins-official": false,
@@ -326,6 +336,7 @@
     }
   },
   "viewMode": "default",
+  "spinnerTipsEnabled": false,
   "modelSettings": {
     "claude-fable-5-1": {
       "effortLevel": "medium"
@@ -340,5 +351,5 @@
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "spinnerTipsEnabled": false
+  "model": "opus"
 }
