@@ -76,9 +76,13 @@ still exits non-zero overall (verified on 1.4.0) — safe in a gate.
   `~/.config/agents/watches/oxfmt.sh`). It formats JSON/JSONC/CSS/
   GraphQL too: one formatter formats the repo.
 - TypeScript ≥7 — the native Go compiler now ships as the plain `typescript`
-  package (~10× faster). Exception: frameworks whose tooling needs the TS6
-  programmatic API (Vue/Svelte/Astro/Angular template checking) pin TS6
-  side-by-side per Microsoft's documented arrangement until TS 7.1 (watch:
+  package (~10× faster). Svelte, Vue and Astro files are checked on TS ≥7.1
+  through a content mapper: a `contentMappers` entry in tsconfig, then
+  `tsc --noEmit --runExternalCode` (packages `@sveltejs/ts-content-mapper`,
+  which `svelte-check` also uses; `@vue/content-mapper`, still alpha;
+  `@astrojs/ts-content-mapper`, which needs `"extensions": [".astro"]`).
+  `vue-tsc` 3 and `astro check` fail on TS 7. Exception: Angular, and Vue
+  projects that won't take an alpha, pin TS6 side-by-side (watch:
   `~/.config/agents/watches/typescript7.sh`). `strict`
   defaults on; keep it explicit anyway and pin `target`/`module` explicitly
   rather than inherit new inference defaults. `baseUrl` is removed. tsconfig: `strict`, `noUncheckedIndexedAccess`,
