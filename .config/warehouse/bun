@@ -11,12 +11,9 @@ knip
 madge
 oxfmt
 oxlint
-purgecss
-slopless
 svelte-language-server
 typescript
 typescript-language-server
-unocss-language-server
 vercel
 vscode-langservers-extracted
 yaml-language-server

@@ -13,12 +13,9 @@
     "madge": "8.0.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "purgecss": "9.1.0",
-    "slopless": "0.2.42",
     "svelte-language-server": "0.19.2",
     "typescript": "7.1.2",
     "typescript-language-server": "6.1.0",
-    "unocss-language-server": "0.1.9",
     "vercel": "69.6.1",
     "vscode-langservers-extracted": "4.10.0",
     "yaml-language-server": "2.0.0"
