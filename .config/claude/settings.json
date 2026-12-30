@@ -97,6 +97,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "skillOverrides": {
     "cache-warm": "off",
     "caveman": "off",
@@ -350,6 +351,5 @@
   "editorMode": "normal",
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "model": "opus"
+  "agentPushNotifEnabled": true
 }
