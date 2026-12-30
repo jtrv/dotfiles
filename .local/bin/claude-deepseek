@@ -25,7 +25,7 @@ export ANTHROPIC_API_KEY=""
 export ANTHROPIC_AUTH_TOKEN="$(cat /run/secrets/openrouter-key)"
 unset CLAUDE_CODE_OAUTH_TOKEN
 
-m="deepseek/deepseek-v4.1-flash-1017"
+m="deepseek/deepseek-v4.1-flash-1214"
 export ANTHROPIC_DEFAULT_FABLE_MODEL="$m" ANTHROPIC_DEFAULT_OPUS_MODEL="$m" \
 	ANTHROPIC_DEFAULT_SONNET_MODEL="$m" ANTHROPIC_DEFAULT_HAIKU_MODEL="$m" \
 	CLAUDE_CODE_SUBAGENT_MODEL="$m"

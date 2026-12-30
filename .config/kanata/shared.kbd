@@ -23,6 +23,8 @@
   ;; xcape
   esc (tap-hold  200    150    esc  ctl)
 
+  sft (tap-hold-release 200 150 bspc sft)
+
   ;; hold jkl; (sft ctl alt met) + g toggles the gaming layer
   game (switch
     ((and lsft lctl lalt lmet (layer gaming))) (layer-switch base)   break

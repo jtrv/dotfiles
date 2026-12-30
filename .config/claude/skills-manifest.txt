@@ -3,7 +3,6 @@
 
 name                             version  source
 caveman-commit                   —      bespoke
-cholo                            —      bespoke
 color-expert                     —      https://github.com/meodai/skill.color-expert
 dotfiles                         —      bespoke
 find-skills                      —      bespoke

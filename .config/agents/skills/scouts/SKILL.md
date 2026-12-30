@@ -38,7 +38,7 @@ is. Both families run at the same tier, so no scout is the "weak" opinion.
 |---|---|---|---|
 | light | well-trodden problem, small surface, options mostly known | `sonnet` | Gemini `gemini-4-neon-medium` |
 | standard | real tradeoffs, a few files or systems, default | `sonnet` | Codex `gpt-6.1-sol` (effort `medium`) |
-| deep | architecture, ambiguous root cause, high cost of a wrong path | `opus` | Codex `gpt-6.2-astra` (effort `xhigh`) |
+| deep | architecture, ambiguous root cause, high cost of a wrong path | `opus` | Codex `gpt-6.3-astra` (effort `high`) |
 
 The pair is the same whichever harness or model is steering: scouts are
 spawned through each family's own CLI, never the session's subagent tool,
@@ -111,7 +111,7 @@ s4	gpt-6.1-sol
 
 Column 2 is the model from the tier table; it picks the CLI (`claude -p`,
 `codex exec`, `agy-run`). A Codex model carries its effort as a suffix
-(`gpt-6.2-astra:xhigh`); without one it runs at `medium`. `web` in column 3 gives a Claude scout
+(`gpt-6.3-astra:high`); without one it runs at `medium`. `web` in column 3 gives a Claude scout
 `WebSearch,WebFetch`, for angles that need outside research (prior art,
 reuse). Run from the repo the scouts should read:
 

@@ -116,11 +116,9 @@ if [ "$(cat /proc/$claude_pid/comm 2>/dev/null)" = claude ]; then
     [ -n "$stale" ] && export CC_STALE="$stale"
 fi
 
-# Mirrors the cholo hook's own on/off test.
-[ "${CHOLO_OFF:-}" != 1 ] && [ -f "$HOME/.config/agents/skills/cholo/SKILL.md" ] && export CC_CHOLO=cholo
-
 [ -n "${CC_RATE_7D:-}${CC_RATE_5H:-}${CC_CODEX:-}${CC_OPENROUTER:-}" ] && export CC_QUOTA_SEP=1
+[ -n "${CC_RATE_7D:-}${CC_RATE_5H:-}" ] && [ -n "${CC_CODEX:-}" ] && export CC_CODEX_SEP=1
 [ -n "${CC_CTX:-}${CC_CACHE:-}" ] && export CC_CTX_SEP=1
-[ -n "${CC_CHOLO:-}${CC_LINES:-}" ] && export CC_EXTRA_SEP=1
+[ -n "${CC_LINES:-}" ] && export CC_EXTRA_SEP=1
 
 STARSHIP_CONFIG="$HOME/.config/claude/statusline/starship.toml" starship prompt

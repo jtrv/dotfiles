@@ -38,10 +38,5 @@ self-QA burns money doing worse what a finishing pass does better. This is
   command table. Load it for any request that shapes or judges an interface,
   not only when the user names it. It reads `PRODUCT.md`/`DESIGN.md` when
   present; missing ones do not make a project greenfield.
-- `color-expert` — every colour choice, including "just pick something":
-  OKLCH ramps so lightness is even across hues, reference → semantic tokens
-  (surface, on-surface, accent, states), every text/background pair checked
-  against APCA or WCAG in both light and dark. A palette chosen by eye in one
-  theme is the usual source of the unreadable other theme.
 - `dataviz` (Claude only) — charts, stat tiles, dashboards; read it before the
   first line of chart code.

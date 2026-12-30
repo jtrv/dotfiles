@@ -1,10 +1,12 @@
 #!/bin/sh
-# Bar: typescript >=7.1 -> drop the TS6 side-by-side exception for Vue/Svelte/Astro/Angular (contexts/typescript.md §1)
-v=$(curl -sf https://registry.npmjs.org/typescript/latest | grep -o '"version": *"[^"]*"' | head -1 | cut -d'"' -f4)
-[ -z "$v" ] && { echo "UNKNOWN: npm registry unreachable"; exit 0; }
-major=${v%%.*}; rest=${v#*.}; minor=${rest%%.*}
-if [ "$major" -gt 7 ] 2>/dev/null || { [ "$major" -eq 7 ] && [ "$minor" -ge 1 ]; } 2>/dev/null; then
-  echo "CHECK: typescript $v >= 7.1 — verify framework tooling migrated, then drop the TS6 side-by-side exception"
+# Bar: Angular's compiler accepts TypeScript 7 and @vue/content-mapper has a stable release -> drop the TS6 side-by-side exception (contexts/typescript.md §1)
+ng=$(curl -sf https://registry.npmjs.org/@angular/compiler-cli/latest | jq -r '.peerDependencies.typescript // empty')
+vue=$(curl -sf https://registry.npmjs.org/@vue/content-mapper/latest | jq -r '.version // empty')
+[ -n "$ng" ] && [ -n "$vue" ] || { echo "UNKNOWN: npm registry unreachable or package metadata changed"; exit 0; }
+case $ng in *"<6"*) ng_ok= ;; *7*) ng_ok=1 ;; *) ng_ok= ;; esac
+case $vue in *-*) vue_ok= ;; *) vue_ok=1 ;; esac
+if [ -n "$ng_ok" ] && [ -n "$vue_ok" ]; then
+  echo "CHECK: Angular takes typescript $ng, @vue/content-mapper $vue is stable — drop the TS6 side-by-side exception"
 else
-  echo "NOT-READY: typescript $v < 7.1 — TS6 side-by-side exception stands"
+  echo "NOT-READY: Angular needs typescript $ng, @vue/content-mapper latest is $vue"
 fi

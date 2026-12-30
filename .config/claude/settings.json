@@ -97,6 +97,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "skillOverrides": {
     "cache-warm": "off",
     "caveman": "off",
@@ -111,7 +112,16 @@
     "subagent-driven-development": "off",
     "systematic-debugging": "off",
     "test-driven-development": "off",
-    "writing-plans": "off"
+    "writing-plans": "off",
+    "convert-documents-to-markdown": "off",
+    "flutter": "off",
+    "go": "off",
+    "kotlin": "off",
+    "rust": "off",
+    "typescript": "off",
+    "python": "off",
+    "tutor": "off",
+    "scouts": "off"
   },
   "hooks": {
     "Notification": [
@@ -203,14 +213,6 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/sugimoto/.config/agents/hooks/cholo-context.sh\""
-          }
-        ]
       }
     ],
     "Stop": [
@@ -246,16 +248,6 @@
           }
         ]
       }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/sugimoto/.config/agents/hooks/cholo-context.sh\""
-          }
-        ]
-      }
     ]
   },
   "enableWorkflows": true,
@@ -267,7 +259,7 @@
   "enabledPlugins": {
     "codex@openai-codex": true,
     "context-mode@context-mode": true,
-    "context7@claude-plugins-official": true,
+    "context7@claude-plugins-official": false,
     "gopls-lsp@claude-plugins-official": false,
     "learning-output-style@claude-plugins-official": false,
     "playwright@claude-plugins-official": false,
@@ -326,6 +318,7 @@
     }
   },
   "viewMode": "default",
+  "spinnerTipsEnabled": false,
   "modelSettings": {
     "claude-fable-5-1": {
       "effortLevel": "medium"
@@ -339,6 +332,5 @@
   "editorMode": "normal",
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "spinnerTipsEnabled": false
+  "agentPushNotifEnabled": true
 }

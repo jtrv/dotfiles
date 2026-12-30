@@ -156,8 +156,7 @@ declare-option -hidden str lsp_server_sqls %{
   root_globs = [ ".git", ".hg" ]
 }
 
-# Live SQL diagnostics. sqruff reads .sqlfluff too; sqlfluff (contexts/sql.kak) stays
-# the formatter because sqruff 0.40 stops parsing tsql at the first table-level CHECK.
+# sqruff reads .sqlfluff configs too
 declare-option -hidden str lsp_server_sqruff %{
   [sqruff]
   root_globs = [ ".sqlfluff", ".sqruff", ".git", ".hg" ]
@@ -429,14 +428,6 @@ hook -group lsp-filetype-nix global BufSetOption filetype=nix %{
 }
 
 
-hook -group lsp-filetype-prisma global BufSetOption filetype=prisma %{
-  set-option buffer lsp_servers %{
-    [prisma-language-server]
-    root_globs = [ ".git", ".hg", "prisma" ]
-    args = [ "--stdio" ]
-  }
-}
-
 # ty owns types/nav/hover, ruff owns lint+format. pylsp dropped: jedi is
 # non-incremental and strictly weaker here, and pylsp ships autopep8/yapf, so it also
 # competed with ruff for textDocument/formatting.
@@ -469,14 +460,15 @@ hook -group lsp-filetype-ruby global BufSetOption filetype=ruby %{
 }
 
 hook -group lsp-filetype-sql global BufSetOption filetype=sql %{
-  # lsp_servers (sqls, plus sqruff unless sql-linter-toggle picked sqlfluff) is set
-  # by sql-linter-apply in contexts/sql.kak.
+  set-option buffer lsp_servers "
+    %opt{lsp_server_sqls}
+    %opt{lsp_server_sqruff}
+  "
 
   # sqls 0.2.28 advertises formatting but only handles DML: it glues DDL tokens
-  # together (CREATETABLEdbo.c) and panics on a full schema file. sqruff formats only
-  # what it can parse, so sqlfluff (formatcmd in contexts/sql.kak) formats.
-  map buffer lsp f '<esc>: format<ret>' -docstring 'format buffer (sqlfluff)'
-  map buffer lsp L '<esc>: sql-linter-toggle<ret>' -docstring 'toggle SQL linter (sqruff/sqlfluff)'
+  # together (CREATETABLEdbo.c) and panics on a full schema file. sqruff 0.40 stops
+  # parsing tsql at the first table-level CHECK.
+  map buffer lsp f '<esc>: lsp-formatting sqruff<ret>' -docstring 'format buffer (sqruff)'
 }
 
 hook -group lsp-filetype-systemd global BufSetOption filetype=systemd %{

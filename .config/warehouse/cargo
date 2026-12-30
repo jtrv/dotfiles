@@ -10,7 +10,6 @@ cpz -> https://github.com/rust-lang/crates.io-index
 crabz -> https://github.com/rust-lang/crates.io-index
 cymbal -> https://github.com/enricozb/cymbal
 dedoc -> /home/sugimoto/repos/dedoc
-depsguard -> https://github.com/rust-lang/crates.io-index
 dotenv-linter -> https://github.com/rust-lang/crates.io-index
 emplace -> https://github.com/rust-lang/crates.io-index
 grug -> /home/sugimoto/.config/kak/bundle/grug
