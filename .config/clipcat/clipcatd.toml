@@ -22,7 +22,7 @@ sensitive_mime_types = ["x-kde-passwordManagerHint"]
 denied_text_regex_patterns = [
   '^\s*\d{6}\s*$',                                        # 2FA codes
   '-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY',
-  'AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}',
+  'AGE-SECRET-KEY-(PQ-)?1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}',
   '\bsk-(ant|or|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}',  # Anthropic, OpenRouter, OpenAI
   '\bgsk_[A-Za-z0-9]{40,}\b',                             # Groq
   '\b(A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b',    # AWS
