@@ -16,6 +16,7 @@ ${env_var.CC_STALE}\
 ${env_var.CC_QUOTA_SEP}\
 ${env_var.CC_RATE_7D}\
 ${env_var.CC_RATE_5H}\
+${env_var.CC_CODEX_SEP}\
 ${env_var.CC_CODEX}\
 ${env_var.CC_GEMINI}\
 ${env_var.CC_OPENROUTER}\
@@ -23,7 +24,6 @@ ${env_var.CC_CTX_SEP}\
 ${env_var.CC_CTX}\
 ${env_var.CC_CACHE}\
 ${env_var.CC_EXTRA_SEP}\
-${env_var.CC_CHOLO}\
 ${env_var.CC_LINES}"""
 
 # Colour = role: sky place, mauve/lavender Claude, teal other providers,
@@ -78,6 +78,10 @@ format = "[$symbol$env_value]($style) "
 
 [env_var.CC_QUOTA_SEP]
 variable = "CC_QUOTA_SEP"
+format = "[│](surface2) "
+
+[env_var.CC_CODEX_SEP]
+variable = "CC_CODEX_SEP"
 format = "[│](surface2) "
 
 [env_var.CC_CTX_SEP]
@@ -137,12 +141,6 @@ variable = "CC_OPENROUTER"
 symbol = "󰖄 "
 style = "bold teal"
 format = "[$symbol$env_value]($style) "
-
-[env_var.CC_CHOLO]
-variable = "CC_CHOLO"
-symbol = "󰞧"
-style = "overlay1"
-format = "[$symbol]($style) "
 
 # https://github.com/catppuccin/starship
 
