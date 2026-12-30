@@ -1,0 +1,60 @@
+{
+  "$schema": "https://nono.sh/schemas/nono-profile.schema.json",
+  "extends": "default",
+  "meta": {
+    "name": "claude-code",
+    "version": "0.1.0",
+    "description": "Claude Code: the working directory and its own state, no credentials, no sockets that reach outside the sandbox"
+  },
+  "groups": {
+    "include": ["nix_runtime", "linux_temp_read"]
+  },
+  "workdir": { "access": "readwrite" },
+  "security": {
+    "signal_mode": "allow_same_sandbox",
+    "process_info_mode": "allow_same_sandbox"
+  },
+  "linux": { "af_unix_mediation": "pathname" },
+  "filesystem": {
+    "allow": [
+      "$HOME/.config/claude",
+      "$HOME/.local/state/claude",
+      "$HOME/.cache/claude",
+      "$HOME/.cache/claude-cli-nodejs",
+      "$HOME/.cache/nix",
+      "$HOME/.cache/uv"
+    ],
+    "read": [
+      "$HOME/.local/share/claude",
+      "$HOME/.config/agents",
+      "$HOME/.config/git",
+      "$HOME/.config/mise",
+      "$HOME/.config/uv",
+      "$HOME/.local/share/mise",
+      "$HOME/.local/share/bun",
+      "$HOME/.local/share/cargo/bin",
+      "$HOME/.local/share/rustup",
+      "$HOME/.local/state/agents",
+      "/etc/nix",
+      "/run/wrappers"
+    ],
+    "read_file": ["$HOME/.config/.bunfig.toml"],
+    "unix_socket": [
+      "/nix/var/nix/daemon-socket/socket",
+      "/run/nscd/socket"
+    ],
+    "unix_socket_dir": ["/run/systemd/resolve"]
+  },
+  "environment": {
+    "deny_vars": [
+      "*_API_KEY",
+      "*_SECRET",
+      "GH_TOKEN",
+      "GITHUB_TOKEN",
+      "SSH_AUTH_SOCK",
+      "DBUS_SESSION_BUS_ADDRESS",
+      "HERDR_*"
+    ],
+    "set_vars": { "DISABLE_AUTOUPDATER": "1" }
+  }
+}
