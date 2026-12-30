@@ -78,6 +78,6 @@ Ordered. Step 1 concrete enough to execute immediately.
    re-run the recorded test command. Report drift explicitly:
    "handoff says X, repo shows Y."
 3. Surface Open questions and any `[?]`-tagged claims that matter to the next step.
-4. State the plan (from Next steps, adjusted for drift) and confirm before
-   large or destructive actions.
+4. State the plan (from Next steps, adjusted for drift) and proceed;
+   confirm first before anything destructive or hard to undo.
 5. Never repeat anything listed under Side effects already performed.

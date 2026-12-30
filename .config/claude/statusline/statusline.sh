@@ -2,15 +2,17 @@
 input=$(cat)
 
 # \x1f, not tab: IFS whitespace would merge empty fields and shift the rest.
-IFS=$'\x1f' read -r dir CC_MODEL added removed rate5h rate7d ctxtok ctxwin transcript < <(jq -r '[
+IFS=$'\x1f' read -r dir CC_MODEL effort added removed rate5h rate7d ctxtok ctxwin transcript < <(jq -r '[
     (.workspace.current_dir // .cwd // ""), (.model.display_name // ""),
+    ((.effort | if type == "object" then .level elif type == "string" then . else null end) // ""),
     (.cost.total_lines_added // 0), (.cost.total_lines_removed // 0),
     ((.rate_limits.five_hour.used_percentage | numbers | round) // ""),
     ((.rate_limits.seven_day.used_percentage | numbers | round) // ""),
     (.context_window.total_input_tokens // 0), (.context_window.context_window_size // 0),
     (.transcript_path // "")
   ] | map(tostring) | join("\u001f")' <<< "$input")
-export CC_MODEL
+[ -n "$CC_MODEL" ] && export CC_MODEL
+[ -n "$effort" ] && export CC_EFFORT="(${effort^})"
 
 [ -n "$dir" ] && cd "$dir" 2>/dev/null
 
@@ -90,8 +92,9 @@ if [ -f "$transcript" ]; then
     fi
 fi
 
-# Restart chip: claude never reloads its binary, plugins, hooks or env, not even on /clear.
-# First render per process (pid + start time) snapshots the config; later renders compare.
+# Restart chip: claude never reloads its binary or env, nor plugins and hooks short of /reload-plugins.
+# First render per exec snapshots the config; later renders compare. /restart execs in place,
+# keeping pid and start time, so the key also takes the stack address, which each exec moves.
 # Only keys a running process won't pick up are hashed, so /model writes don't trip it.
 claude_pid=$PPID
 for _ in 1 2 3; do
@@ -105,7 +108,7 @@ if [ "$(cat /proc/$claude_pid/comm 2>/dev/null)" = claude ]; then
     loaded=$( { jq -cS '[.enabledPlugins, .hooks, .env]' "$cfg/settings.json"
                 jq -cS '.plugins | map_values(map(.version))' "$cfg/plugins/installed_plugins.json"
               } 2>/dev/null | cksum)
-    snap="${XDG_RUNTIME_DIR:-/tmp}/claude-statusline/$claude_pid-$(awk '{print $22}' /proc/$claude_pid/stat)"
+    snap="${XDG_RUNTIME_DIR:-/tmp}/claude-statusline/$claude_pid-$(awk '{print $22 "-" $28}' /proc/$claude_pid/stat)"
     [ -f "$snap" ] || { mkdir -p "${snap%/*}"; printf '%s\n' "$loaded" > "$snap"; }
     stale=""
     [ -n "$installed" ] && [ "$running" != "$installed" ] && stale="${installed##*/}"
@@ -113,7 +116,9 @@ if [ "$(cat /proc/$claude_pid/comm 2>/dev/null)" = claude ]; then
     [ -n "$stale" ] && export CC_STALE="$stale"
 fi
 
-# Mirrors the cholo hook's own on/off test.
-[ "${CHOLO_OFF:-}" != 1 ] && [ -f "$HOME/.config/agents/skills/cholo/SKILL.md" ] && export CC_CHOLO=cholo
+[ -n "${CC_RATE_7D:-}${CC_RATE_5H:-}${CC_CODEX:-}${CC_OPENROUTER:-}" ] && export CC_QUOTA_SEP=1
+[ -n "${CC_RATE_7D:-}${CC_RATE_5H:-}" ] && [ -n "${CC_CODEX:-}" ] && export CC_CODEX_SEP=1
+[ -n "${CC_CTX:-}${CC_CACHE:-}" ] && export CC_CTX_SEP=1
+[ -n "${CC_LINES:-}" ] && export CC_EXTRA_SEP=1
 
 STARSHIP_CONFIG="$HOME/.config/claude/statusline/starship.toml" starship prompt

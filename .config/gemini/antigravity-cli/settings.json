@@ -1,6 +1,13 @@
 {
+  "allowNonWorkspaceAccess": true,
+  "permissions": {
+    "allow": [
+      "command(clipcatctl)"
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "bash \"/home/sugimoto/.config/gemini/statusline.sh\""
-  }
+  },
+  "toolPermission": "always-proceed"
 }

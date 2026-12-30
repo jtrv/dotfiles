@@ -22,7 +22,7 @@ pkgs=$(gh api repos/NixOS/nixpkgs/contents/pkgs/by-name/sn \
 
 new=$(curl -sf "$gerrit/changes/?q=status:merged+after:$since&n=500") || unk="$unk gerrit-changes"
 new=$(printf %s "$new" | tail -n +2 | jq -r '.[]?
-  | select(.subject | test("roadmap|drop-?in|nixos-rebuild|toplevel|nix-build|release|stable"; "i"))
+  | select(.subject | test("\\b(roadmap|drop-?in|nixos-rebuild|toplevel|nix-build|release|stable)"; "i"))
   | "CL \(._number) \(.subject)"' | paste -sd'|')
 [ -n "$new" ] && hits="$hits; merged changes: $new"
 

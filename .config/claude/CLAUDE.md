@@ -32,3 +32,8 @@ writes no record at all, so the journal shows it as still running; three
 dead agents were once reported as "nothing failed". Re-run dead agents in a
 fresh focused workflow, and forbid `WebFetch` in the re-run if that is where
 they hung.
+
+Workflow `agent()` calls inherit this session's model unless given `model`:
+pass `model: 'sonnet'` for mechanical stages (fan-out search, extraction,
+formatting, checklist verification), and leave it unset only for stages that
+need judgment.

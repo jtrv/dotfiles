@@ -7,8 +7,7 @@ hand-written and tracked. On a new machine, reinstall from the sources below.
 | Skill | Version | Source |
 |---|---|---|
 | caveman-commit | b4531df (2026-10-22) | github.com/JuliusBrussee/caveman (`skills/caveman-commit`) |
-| color-expert | 5bf7c77 (2026-10-21) | github.com/meodai/skill.color-expert (repo root is the skill) |
-| impeccable | 4.7.0 | github.com/pbakaus/impeccable → `.claude/skills/impeccable` (impeccable.style) |
+| impeccable | 4.13.8 (98f0b42, 2026-12-14) | github.com/pbakaus/impeccable → `.claude/skills/impeccable` (impeccable.style) |
 | last30days | 3.30.0 | github.com/mvanhorn/last30days-skill → `skills/last30days` (copy that directory; the repo root is not the skill) |
 
 Updating: shallow-clone the source into a scratch dir, check for local-only
