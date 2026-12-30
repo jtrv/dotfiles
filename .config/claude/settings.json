@@ -121,7 +121,6 @@
     "typescript": "off",
     "python": "off",
     "tutor": "off",
-    "cholo": "off",
     "scouts": "off"
   },
   "hooks": {
@@ -214,14 +213,6 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/sugimoto/.config/agents/hooks/cholo-context.sh\""
-          }
-        ]
       }
     ],
     "Stop": [
@@ -254,16 +245,6 @@
           {
             "type": "command",
             "command": "echo 'Preserve verbatim in the summary: current objective; decisions with status (accepted/provisional/superseded); failed attempts and why; constraints and rules currently in effect; the exact next action. If a state.md or ledger file exists for this task, note its path prominently.'"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/sugimoto/.config/agents/hooks/cholo-context.sh\""
           }
         ]
       }
