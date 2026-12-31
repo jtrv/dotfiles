@@ -78,18 +78,22 @@ git:
     showGraph: 'when-maximised'
     # displays the whole git graph by default in the commits panel (equivalent to passing the `--all` argument to `git log`)
     showWholeGraph: false
-  skipHookPrefix: WIP
+  skipHookPrefixes:
+    - WIP
   # The main branches. We colour commits green if they belong to one of these branches,
   # so that you can easily see which commits are unique to your branch (coloured in yellow)
   mainBranches: [master, main, trunk]
   autoFetch: true
   autoRefresh: true
   fetchAll: true # Pass --all flag when running git fetch. Set to false to fetch only origin (or the current branch's upstream remote if there is one)
-  branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
+  branchLogs:
+    - customLogCommand: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
+    - {}
   disableForcePushing: false
   parseEmoji: true
-  allBranchesLogCmds:
-    - git log --graph --all --color=always --abbrev-commit --decorate --date=relative    --pretty=medium
+  allBranchesLogs:
+    - customLogCommand: git log --graph --all --color=always --abbrev-commit --decorate --date=relative    --pretty=medium
+    - {}
 os:
   edit: '"$EDITOR" {{filename}}' # see 'Configuring File Editing' section
   editAtLine: '"$EDITOR" {{filename}} +{{line}}'
@@ -112,25 +116,20 @@ notARepository: 'prompt' # one of: 'prompt' | 'create' | 'skip' | 'quit'
 promptToReturnFromSubprocess: true # display confirmation when subprocess terminates
 keybinding:
   universal:
-    quit: 'q'
-    quit-alt1: '<c-c>' # alternative/alias of quit
+    quit: ['q', '<c-c>']
     return: '<esc>' # return to previous menu, will quit if there's nowhere to return
     quitWithoutChangingDirectory: 'Q'
     togglePanel: '<tab>' # goto the next panel
-    prevItem: '<up>' # go one line up
-    nextItem: '<down>' # go one line down
-    prevItem-alt: 'k' # go one line up
-    nextItem-alt: 'j' # go one line down
+    prevItem: ['<up>', 'k'] # go one line up
+    nextItem: ['<down>', 'j'] # go one line down
     prevPage: ',' # go to next page in list
     nextPage: '.' # go to previous page in list
-    gotoTop: '<' # go to top of list
-    gotoBottom: '>' # go to bottom of list
+    gotoTop: ['<', <home>] # go to top of list
+    gotoBottom: ['>', <end>] # go to bottom of list
     scrollLeft: 'H' # scroll left within list view
     scrollRight: 'L' # scroll right within list view
-    prevBlock: '<left>' # goto the previous block / panel
-    nextBlock: '<right>' # goto the next block / panel
-    prevBlock-alt: 'h' # goto the previous block / panel
-    nextBlock-alt: 'l' # goto the next block / panel
+    prevBlock: ['<left>', 'h', <backtab>] # goto the previous block / panel
+    nextBlock: ['<right>', 'l', <tab>] # goto the next block / panel
     jumpToBlock: ['1', '2', '3', '4', '5'] # goto the Nth block / panel
     nextMatch: 'n'
     prevMatch: 'N'
@@ -143,12 +142,8 @@ keybinding:
     new: 'n'
     edit: 'e'
     openFile: 'o'
-    scrollUpMain: '<pgup>' # main panel scroll up
-    scrollDownMain: '<pgdown>' # main panel scroll down
-    scrollUpMain-alt1: 'K' # main panel scroll up
-    scrollDownMain-alt1: 'J' # main panel scroll down
-    scrollUpMain-alt2: '<c-u>' # main panel scroll up
-    scrollDownMain-alt2: '<c-d>' # main panel scroll down
+    scrollUpMain: ['<pgup>', 'K', '<c-u>'] # main panel scroll up
+    scrollDownMain: ['<pgdown>', 'J', '<c-d>'] # main panel scroll down
     executeShellCommand: ':'
     createRebaseOptionsMenu: 'm'
     pushFiles: 'P'
@@ -162,8 +157,7 @@ keybinding:
     undo: 'u'
     redo: 'U'
     filteringMenu: '<c-s>'
-    diffingMenu: 'W'
-    diffingMenu-alt: '<c-e>' # deprecated
+    diffingMenu: ['W', '<c-e>']
     copyToClipboard: 'y'
     submitEditorText: '<enter>'
     extrasMenu: '@'
