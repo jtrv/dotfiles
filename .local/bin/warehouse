@@ -1,7 +1,7 @@
 #!/bin/sh
 # dump installed-package lists for setup/bootstrap scripts to replay.
 # each list is only replaced when its tool exists and produced output, so a
-# host missing some tool (or nixos, missing paru) never truncates a good list.
+# host missing some tool never truncates a good list.
 set -u
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -15,8 +15,6 @@ keep() { # stdin -> list, only if non-empty
 	cat >"$t"
 	if [ -s "$t" ]; then mv "$t" "$WAREHOUSE/$1"; else rm -f "$t"; fi
 }
-
-have paru && paru -Qqe | keep arch
 
 # NO_COLOR is not always honored by bun; strip escapes as well
 have bun && NO_COLOR=1 bun pm ls -g | tail +2 |

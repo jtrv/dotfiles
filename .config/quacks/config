@@ -1,3 +1,2 @@
-# First existing path wins: the pacman package on arch, the path nixos-config
-# links to pkgs.proton-cachyos on NixOS.
-proton=/usr/share/steam/compatibilitytools.d/proton-cachyos-native /etc/quacks/proton
+# nixos-config links this to its Proton build (nixos/common/quacks.nix)
+proton=/etc/quacks/proton

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Backs up quacks saves to a restic repo on the data HDD: every game's state
-# (overlay upper, Wine prefix or native home; on the NVMe) and quacks.conf. The password file sits beside the repo rather than in secli so
+# (overlay upper, Wine prefix or native home; on the NVMe) and quacks.conf. The password file sits beside the repo so
 # the backup stays readable when the NVMe dies; the HDD's LUKS covers it at
 # rest. Each machine's unit sets QUACKS_BACKUP_DIR when its disk differs.
 set -euo pipefail

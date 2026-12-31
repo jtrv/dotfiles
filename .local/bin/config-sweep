@@ -22,27 +22,10 @@ git for-each-ref --format='%(objectname)' refs/remotes/origin | grep -qx "$other
   echo "WARNING: merge source $other is not the tip of any origin/* ref (stale local branch or skipped fetch?)" >&2
 
 owned='
-.config/environment.d
-.config/fontconfig/fonts.conf
-.config/gamemode.ini
-.config/xdg-desktop-portal-termfilechooser
-.config/xdg-desktop-portal/niri-portals.conf
-.config/pipewire/pipewire.conf
-.local/bin/steam
-.config/mozilla/firefox
-.config/pacman
-.config/paru
-.config/systemd/user
-.config/udev/rules.d
+.config/mozilla/firefox/profiles.ini
 .config/nvtop
 .local/bin/niri-edge-pan
-.config/fish/fish_plugins
-.config/mpv/shaders
-.config/warehouse/arch
-.config/warehouse/fish
-.config/warehouse/go
 .config/warehouse/ktsctl
-.local/bin/mirrors
 readme.md
 '
 # Every branch needs its own copy: a branch that never tracked one keeps the
@@ -61,22 +44,9 @@ manifests='
 .local/share/cargo/.crates2.json
 '
 mixed='
-.config/fish/config.fish
-.config/fish/conf.d/aliases.fish
-.config/fish/conf.d/env.fish
-.config/kak/rc/modes.kak
-.config/mimeapps.list
-.config/mise/config.toml
-.config/topgrade.toml
 .config/waybar/config.jsonc
-.config/voxtype/config.toml
 .config/waybar/style.css
-.local/bin/brostak
-.local/bin/claude-deepseek
-.local/bin/exercism-dl
-.local/bin/lutris-sgdb
-.local/bin/nws-discussion
-.local/bin/nws-forecast
+.config/voxtype/config.toml
 '
 
 keep_ours() {

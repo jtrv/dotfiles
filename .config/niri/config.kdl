@@ -142,7 +142,7 @@ binds {
     Mod+Return  hotkey-overlay-title="terminal: alacritty"          { spawn "alacritty" "msg" "create-window"; }
     Mod+Shift+E hotkey-overlay-title="emoji picker: bemoji"         { spawn "bemoji" "-n"; }
     Mod+Shift+P hotkey-overlay-title="clipboard menu: clipcat-menu" { spawn "clipcat-menu"; }
-    Mod+Shift+B hotkey-overlay-title="pomodoro toggle"              { spawn "waybar-module-pomodoro" "toggle"; }
+    Mod+Shift+B hotkey-overlay-title="pomodoro toggle"              { spawn-sh "timeout 1 sh -c 'echo click > $XDG_RUNTIME_DIR/waybar-focus/cmd'"; }
     Mod+V       hotkey-overlay-title="volume mixer: wiremix"        { spawn "alacritty" "msg" "create-window" "--class=popup" "--command=wiremix"; }
 
     // --- Screenshot ---

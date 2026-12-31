@@ -1,14 +1,7 @@
 output "DP-1" {
-    mode "3440x1440@60.000"
+    mode "3440x1440@59.973"
     scale 1
     position x=0 y=0
-}
-
-// hermes virtual display: pin the position so reconnects don't march it
-// rightward (niri remembers the last spot and appends past it each time);
-// no mode line - the client-requested mode arrives via EDID and must win
-output "Virtual-1" {
-    position x=3440 y=0
 }
 
 layout {
@@ -26,12 +19,6 @@ gestures {
         bottom-right
     }
 }
-
-// status bar: arch only, NixOS runs waybar as a user service (nixos-config)
-spawn-sh-at-startup "[ -e /etc/NIXOS ] || exec waybar"
-
-// notifications
-spawn-at-startup "mako"
 
 // hot-edges to swap windows / workspaces with cursor
 spawn-at-startup "niri-edge-pan"

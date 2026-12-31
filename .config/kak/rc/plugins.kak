@@ -23,7 +23,6 @@ bundle popup.kak https://github.com/enricozb/popup.kak
 bundle-install-hook popup.kak %{ cargo install --locked --path . ; cargo clean }
 
 bundle-noload kak-tree-sitter https://git.sr.ht/~hadronized/kak-tree-sitter
-bundle-install-hook kak-tree-sitter %{ cargo install kak-tree-sitter ktsctl ; cargo clean }
 
 bundle kakoune-auto-percent https://github.com/delapouite/kakoune-auto-percent
 
@@ -37,7 +36,6 @@ bundle kakoune-cd https://github.com/delapouite/kakoune-cd %{
 }
 
 bundle-noload kakoune-lsp https://github.com/kakoune-lsp/kakoune-lsp
-bundle-install-hook kakoune-lsp %{ cargo binstall -y kak-lsp ; cargo clean }
 
 bundle kakoune-state-save https://gitlab.com/Screwtapello/kakoune-state-save.git %{
   hook global KakBegin .* %{

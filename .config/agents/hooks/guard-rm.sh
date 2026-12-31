@@ -10,8 +10,8 @@ command=$(jq -r '.tool_input.command // empty' <<<"$input")
 grep -qE '(^|[^[:alnum:]_-])rm[[:space:]]' <<<"$command" || exit 0
 grep -qE '[[:space:]](-[[:alnum:]]*[rR]|--recursive)' <<<"$command" || exit 0
 
-# /usr/bin first: a mise shim resolves per project and errors where none is pinned.
-py=/usr/bin/python3
+# The system python first: a mise shim resolves per project and errors where none is pinned.
+py=/run/current-system/sw/bin/python3
 [[ -x $py ]] || py=$(command -v python3) || py=""
 if [[ -n $py ]] && out=$("$py" -I "$(dirname "$0")/guard-rm.py" <<<"$input"); then
   printf '%s' "$out"

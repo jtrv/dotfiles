@@ -35,9 +35,8 @@
   cmd = difft --display inline "$LOCAL" "$REMOTE"
 [fetch]
   all = true
-# ssh signing. user.signingkey is set per host: in /etc/gitconfig on NixOS
-# (sops key, nixos-config nixos/common/default.nix), in the untracked
-# ./personal on arch morpheus
+# ssh signing. user.signingkey is set per host in /etc/gitconfig
+# (sops key, nixos-config nixos/common/default.nix)
 [gpg]
   format = ssh
 [gpg "ssh"]

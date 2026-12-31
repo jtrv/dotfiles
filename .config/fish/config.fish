@@ -1,6 +1,6 @@
 if status is-interactive
   # Source a tool's generated init script from a cache, regenerated when the binary
-  # changes (a new store path on NixOS, a new mtime on Arch) or the command or
+  # changes (a new store path, or a new mtime for cargo and bun installs) or the command or
   # CARAPACE_BRIDGES (which shapes carapace's output) does. Saves ~40 ms per shell.
   function __cached_init -a name
     set -l bin (command -s $argv[2]); or return

@@ -9,43 +9,27 @@ Both trees share one object store and ref set — no fetch/push between them. **
 
 ## Ownership
 
-Branches: `thiccpad` (NixOS laptop, no home-manager), `morpheus` (arch desktop), `morpheus-nixos` (the desktop's NixOS migration; replaces `morpheus` at cutover — NixOS rules, desktop ownership).
-
-`morpheus-nixos` sticks to morpheus's changes and keeps desktop-specific state (ultrawide output, hermes pinning, edge-pan, GPU tooling) unless the change is NixOS-specific; shared updates flow in from any branch; archisms (pacman, arch warehouse) belong in nixos-config's `nixos/morpheus` dir, not this branch.
+Branches: `thiccpad` (laptop) and `morpheus` (desktop). Both run NixOS from nixos-config, without home-manager, so packages, services, session daemons, udev rules, fonts, portals and session variables belong there and not in this repo. A daemon that nixos-config runs as a user service must not also be spawned from niri: two makos once fought over the D-Bus name and `mako.service` failed.
 
 This table is the **single source of truth** for what is machine-specific; anything not listed is shared. When a merge surfaces a new ambiguous path, ask the user, then record the decision here — never decide from vibes like "looks desktop-y".
 
 | Path | Ownership |
 |---|---|
-| `warehouse/arch`, `.config/pacman/` | arch machines (morpheus) |
-| `warehouse/{uv,bun,cargo}` | per-machine. NixOS machines list only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.2.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
-| `.config/systemd/user/*` units | owning machine; NixOS machines track none (units come from nixos-config) |
-| evdi/hermes-streaming (packages, virtual-display pinning) | morpheus. nixos-config replaces hermes with sunshine, so the `Virtual-1` pin is probably dead after cutover (unconfirmed) |
+| `warehouse/{uv,bun,cargo}` | per-machine. List only what nixos-config doesn't install: bootstrap replays these lists on a fresh install, on top of nix. Prune against `nix eval --json <nixos-config>#nixosConfigurations.<host>.config.environment.systemPackages` (pname and `meta.mainProgram`), never by eye. Exception: keep an entry whose tool nixpkgs ships at an older version than the one installed deliberately (thiccpad's uv `ty` 1.2.0 shadows nixpkgs 0.0.110) — compare `--version` before pruning |
+| `warehouse/ktsctl` | per-machine: a dump of the grammars installed there |
 | bun global `package.json`, cargo `.crates*` | per-machine local state — never merged. Keep this machine's side, but **report what the other side had**; if it looks like new tools rather than version drift, ask |
 | `kanata/*.kbd` | every branch, per-machine by filename (`morpheus.kbd`, `thiccpad.kbd`, `shared.kbd`) — prefer this name-spacing for new machine-specific files over new table rows |
 | `niri/hosts/*.kdl` | every branch, per-machine by filename; `niri/config.kdl` is fully shared — machine settings (outputs, struts, per-host daemons and binds) go in the host file, never back into `config.kdl` |
 | `niri/local.kdl` | per-branch, one line including that branch's `hosts/<machine>.kdl`. A branch that lacks it keeps the incoming copy (`config-sweep` flags it) — repoint it before committing |
 | `mpv/hosts/*.conf` | every branch, per-machine by filename (GPU shader and scaler lines); `mpv.conf` is fully shared |
 | `mpv/local.conf` | per-branch, one `include=` of that branch's `hosts/<machine>.conf`; same missing-file handling as `niri/local.kdl` |
-| `.config/environment.d/*` | morpheus — NixOS machines set the same vars via `environment.sessionVariables` in nixos-config |
-| `.config/fontconfig/fonts.conf` | morpheus — NixOS machines set the same aliases via `fonts.fontconfig.defaultFonts` in nixos-config |
-| `.config/gamemode.ini`, `.config/pipewire/pipewire.conf`, `.local/bin/steam` | morpheus — NixOS machines use `programs.gamemode.settings`, `services.pipewire.extraConfig` and `programs.steam` in nixos-config |
 | `warehouse/wud` | per-machine, like the package manifests — never union. Keep this machine's side and **ask about every docset the other side has** (`config-sweep` prints them); install one only on a yes. The file is a `wud ls` snapshot that `warehouse` rewrites, so an installed docset lands in it on the next run |
-| `warehouse/{fish,go,ktsctl}`, `fish/fish_plugins`, `mpv/shaders/*`, `mise/config.toml` global `[tools]` | morpheus keeps them; NixOS machines drop what nixos-config installs |
-| `paru/paru.conf`, `.local/bin/mirrors`, topgrade `[linux]`/arch commands | arch machines (morpheus) |
-| firefox flavor: `BROWSER`, the firefox lines of `mimeapps.list`, `mozilla/firefox/<profile>` dir | per-machine: arch morpheus runs firefox; NixOS hosts run devedition (nixos-config installs only that, and its profile differs from arch devedition's), so morpheus-nixos carries thiccpad's devedition flavor. `config-sweep` keeps HEAD's profile dir; `mimeapps.list` is otherwise shared (other handlers, e.g. `inode/*`), so the sweep lists it for review — a whole-file reset once dropped the shared yazi handler on morpheus-nixos |
-| `.config/xdg-desktop-portal-termfilechooser/`, `.config/xdg-desktop-portal/niri-portals.conf` | morpheus — NixOS machines set the termfilechooser config (`environment.etc`) and portal routing (`xdg.portal.config`) in nixos-config |
-| absolute tool paths in configs/scripts (`/usr/...` vs `/run/current-system/sw/...`) | shared — probe both paths at run time (see `.local/bin/tofi-run`), never fork the file per machine |
-| secret access in scripts (`secli get` on morpheus vs sops-nix `/run/secrets/*` on NixOS; agenix is gone) | per-machine. Secrets still missing from sops are listed in nixos-config `docs/plan.md`. `.local/bin/claude-deepseek`: morpheus reads `$OPENROUTER_API_KEY` (set from `secli` in `fish/conf.d/envs.fish`), NixOS branches keep `/run/secrets/openrouter-key` |
-| hardware tuning: `voxtype` model/threads, waybar height/font | per-machine hunks in otherwise shared files — `config-sweep` lists them for review, never resets them. voxtype's evdev hotkey is off on NixOS (niri binds `voxtype record toggle`), so morpheus-nixos keeps the NixOS `enabled = false` |
+| `mozilla/firefox/profiles.ini` | per-machine — firefox writes its own `StoreID` there; the rest of the profile dir is shared |
+| hardware tuning: `voxtype` model/threads/feedback/vad, waybar height/font/margins | per-machine hunks in otherwise shared files — `config-sweep` lists them for review, never resets them |
 | `gemini/antigravity-cli/settings.json` | shared, minus `trustedWorkspaces`: the tracked `.gitattributes` there runs the `agy-settings` clean filter (defined in `~/.config/git/dotfiles-local`), so each machine's trust list never enters the repo. A merge that changes the file rewrites it without the list; agy just asks to trust those folders again |
 | `easyeffects/*` | shared — every file is keyed by a device (autoload by alsa id, presets/irs by headphone or mic name) and inert elsewhere; union on merge, never sweep |
-| `fish/config.fish` ssh-agent fallback | morpheus (NixOS gets the agent from systemd) |
-| `fish/conf.d/aliases.fish` `wget` → `wget2` alias | morpheus (nix installs no `wget2`) |
-| skyspell dict names in `kak/rc/modes.kak` (`en_US-large`/`es` vs nix `en_US`/`es_ANY`) | per-machine |
-| `.local/bin/niri-edge-pan`, `.config/nvtop/` | desktop (morpheus, morpheus-nixos) — ultrawide edge-pan and GPU tooling |
-| `.config/udev/rules.d/*` | morpheus — NixOS machines carry udev rules in nixos-config |
-| `readme.md` | per-branch — describes that branch's OS and host |
+| `.local/bin/niri-edge-pan`, `.config/nvtop/` | morpheus — ultrawide edge-pan and GPU tooling |
+| `readme.md` | per-branch — describes that branch's host |
 
 ## Converging
 

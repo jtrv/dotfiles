@@ -196,7 +196,6 @@ ignored_commands = [
   "kakrc",
   "lc",
   "ls",
-  "paru",
   "q",
   "rmz",
   "scu",
