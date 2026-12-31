@@ -3,8 +3,8 @@
 # grammars and breaks their builds.
 
 [highlight]
-# The rest are nvim-treesitter capture names, used by queries such as sql, scala,
-# hare, hcl, ron, swift and graphql. Without a group those captures render plain;
+# The rest are nvim-treesitter capture names, used by queries such as sql, hcl,
+# swift and graphql. Without a group those captures render plain;
 # kakrc links their ts_* faces to the helix-named equivalents.
 groups = [
   "function.definition",
@@ -95,22 +95,6 @@ path = "queries"
 [language.clojure.queries.source.git]
 url = "https://github.com/sogaiu/tree-sitter-clojure"
 pin = "master"
-
-# common-lisp
-[grammar.commonlisp.source.git]
-url = "https://github.com/tree-sitter-grammars/tree-sitter-commonlisp"
-pin = "master"
-
-[language.common-lisp]
-aliases = ["lisp"]
-grammar = "commonlisp"
-
-[language.common-lisp.queries]
-path = "queries/commonlisp"
-
-[language.common-lisp.queries.source.git]
-url = "https://github.com/nvim-treesitter/nvim-treesitter"
-pin = "cf12346a3414fa1b06af75c79faebe7f76df080a"
 
 # csv
 [grammar.csv.source.git]
@@ -207,18 +191,6 @@ path = "queries/graphql"
 
 [language.graphql.queries.source.git]
 url = "https://github.com/bkegley/tree-sitter-graphql"
-pin = "master"
-
-# hare
-[grammar.hare.source.git]
-url = "https://github.com/tree-sitter-grammars/tree-sitter-hare"
-pin = "master"
-
-[language.hare.queries]
-path = "queries"
-
-[language.hare.queries.source.git]
-url = "https://github.com/tree-sitter-grammars/tree-sitter-hare"
 pin = "master"
 
 # hcl
@@ -330,38 +302,6 @@ path = "queries"
 
 [language.requirements.queries.source.git]
 url = "https://github.com/tree-sitter-grammars/tree-sitter-requirements"
-pin = "master"
-
-# ron
-[grammar.ron.source.git]
-url = "https://github.com/tree-sitter-grammars/tree-sitter-ron"
-pin = "master"
-
-[grammar.ron]
-compile_args = ["-c", "-fpic", "../scanner.c", "../parser.c", "-I", ".."]
-link_args = ["-shared", "-fpic", "scanner.o", "parser.o", "-o", "{lang}.so"]
-
-[language.ron.queries]
-path = "queries"
-
-[language.ron.queries.source.git]
-url = "https://github.com/tree-sitter-grammars/tree-sitter-ron"
-pin = "master"
-
-# scala
-[grammar.scala.source.git]
-url = "https://github.com/tree-sitter/tree-sitter-scala"
-pin = "master"
-
-[grammar.scala]
-compile_args = ["-c", "-fpic", "../scanner.c", "../parser.c", "-I", ".."]
-link_args = ["-shared", "-fpic", "scanner.o", "parser.o", "-o", "{lang}.so"]
-
-[language.scala.queries]
-path = "queries"
-
-[language.scala.queries.source.git]
-url = "https://github.com/tree-sitter/tree-sitter-scala"
 pin = "master"
 
 # sql
